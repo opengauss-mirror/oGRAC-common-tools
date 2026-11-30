@@ -1,0 +1,78 @@
+# 完整配置模板，仅保留两个节点示例；host1、host2 为主机地址占位符，请按实际部署修改地址、端口和路径。
+# 本文件由 Prometheus 加载；不是 Exporter 的 JSON 配置。
+global:
+  scrape_interval: 15s # Set the scrape interval to every 15 seconds. Default is every 1 minute.
+  evaluation_interval: 15s # Evaluate rules every 15 seconds. The default is every 1 minute.
+  scrape_timeout: 10s # HTTP 抓取超时，与 Exporter 的 SQL timeout_seconds 相互独立。
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: [] # 部署 Alertmanager 后改为 ["实际地址:9093"]；当前不发送通知。
+
+# Load rules once and periodically evaluate them according to the global 'evaluation_interval'.
+rule_files:
+  - "/etc/prometheus/ograc-health.rules.yml" # 将配套规则部署到此路径，或修改为实际路径。
+
+# A scrape configuration containing exactly one endpoint to scrape:
+# Here it's Prometheus itself.
+scrape_configs:
+  # The job name is added as a label `job=<job_name>` to any timeseries scraped from this config.
+  - job_name: "prometheus"
+
+    # metrics_path defaults to '/metrics'
+    # scheme defaults to 'http'.
+
+    static_configs:
+      # 默认 Prometheus 端口为 9090，请按实际修改。
+      - targets: ["localhost:9090"]
+
+  - job_name: "pushgateway"
+    static_configs:
+      - targets: ["host1:9091"]
+        labels:
+          instance: pushgateway_a
+      - targets: ["host2:9091"]
+        labels:
+          instance: pushgateway_b
+
+  # host_id 必须与该主机上数据库目标的 host_id 一致，用于看板联动。
+  - job_name: "node_exporter"
+    static_configs:
+      - targets: ["host1:9100"]
+        labels:
+          instance: node_a
+          host_id: host_a
+      - targets: ["host2:9100"]
+        labels:
+          instance: node_b
+          host_id: host_b
+
+  # job 名与 ograc-health.rules.yml 中的 job="ograc" 保持一致。
+  # 有 exporter_target_id 的实例使用 /metrics/<id>，id 必须与 Exporter targets[].id 一致。
+  # 没有该标签的实例使用默认 /metrics；instance 必须能唯一标识数据库实例。
+  - job_name: "ograc"
+    metrics_path: "/metrics"
+    relabel_configs:
+      - source_labels: [exporter_target_id]
+        regex: "(.+)"
+        target_label: __metrics_path__
+        replacement: "/metrics/$1"
+    static_configs:
+      - targets: ["host2:9853"]
+        labels:
+          instance: ograc_a
+          host_id: host_a
+          exporter_target_id: cluster_a_db1
+      - targets: ["host2:9853"]
+        labels:
+          instance: ograc_b
+          host_id: host_b
+          exporter_target_id: cluster_b_db1
+
+      # 单目标 Exporter 示例：不设置 exporter_target_id，直接抓取 /metrics。
+      # - targets: ["host1:9853"]
+      #   labels:
+      #     instance: ograc_single
+      #     host_id: host_a

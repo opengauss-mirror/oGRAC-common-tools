@@ -1,0 +1,32 @@
+groups:
+  - name: ograc-collection-health
+    rules:
+      - alert: OgracExporterUnreachable
+        expr: up{job="ograc"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Prometheus cannot scrape oGRAC exporter {{ $labels.instance }}'
+
+      - alert: OgracDatabaseProbeFailed
+        expr: |
+          ograc_db_up{job="ograc"} == 0
+          and on (job, instance) up{job="ograc"} == 1
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: 'oGRAC database probe failed for {{ $labels.instance }}'
+
+      - alert: OgracKeyQueryStale
+        expr: |
+          (time() - ograc_query_last_success_timestamp_seconds{job="ograc",query="SESSION_GLOBAL_STATUS"} > 180)
+          and on (job, instance) ograc_db_up{job="ograc"} == 1
+          and on (job, instance) up{job="ograc"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'oGRAC query {{ $labels.query }} has no recent success on {{ $labels.instance }}'
+          description: 'The query has never succeeded or its last success is over 180 seconds old.'

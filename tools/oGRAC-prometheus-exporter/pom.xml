@@ -67,6 +67,13 @@
   </dependencies>
 
   <build>
+    <resources>
+      <resource>
+        <directory>config</directory>
+        <targetPath>config</targetPath>
+        <filtering>false</filtering>
+      </resource>
+    </resources>
     <defaultGoal>install</defaultGoal>
 
     <plugins>

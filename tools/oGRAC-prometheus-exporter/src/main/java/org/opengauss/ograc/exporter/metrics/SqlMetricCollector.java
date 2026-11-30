@@ -21,7 +21,6 @@ import com.github.theprez.jcmdutils.AppLogger;
 import com.github.theprez.jcmdutils.StringUtils;
 
 import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.Gauge;
 import org.opengauss.ograc.exporter.config.ExporterSettings;
 import org.opengauss.ograc.exporter.db.JdbcConnectionProvider;
 import org.opengauss.ograc.exporter.db.QueryDeadline;
@@ -32,17 +31,20 @@ public class SqlMetricCollector implements MetricCollector {
   private final Object m_requestLock = new ReentrantLock();
   private final String m_sql;
   private final ExporterHealth.Query health;
+  private final String targetId;
+  private final String queryName;
   private boolean initialized;
 
   private final long m_interval;
   private final int timeoutSeconds;
 
-  private PreparedStatement m_statement = null;
+  private volatile PreparedStatement m_statement = null;
+  private volatile boolean stopped;
 
-  private Map<String, Gauge> m_gauges = new HashMap<String, Gauge>();
+  private Map<String, SqlSnapshotMetric> m_gauges = new HashMap<String, SqlSnapshotMetric>();
   private volatile long m_lastSuccessTs = 0;
   private final AppLogger m_logger;
-  private final Thread m_sqlThread;
+  private java.util.List<Runnable> stagedValues;
   private final CollectorRegistry m_registry;
   private boolean m_includeHostname;
   private String m_gaugePrefix;
@@ -55,7 +57,7 @@ public class SqlMetricCollector implements MetricCollector {
   private final String[] m_staticLabelValues;
   private final int m_staticLabelCount;
 
-  /** Full Prometheus label name list passed to Gauge.labelNames */
+  /** Full Prometheus label name list for SQL metrics. */
   private String[] m_promLabelNames;
 
   /** When true, read every row and set labels from SQL columns */
@@ -82,7 +84,22 @@ public class SqlMetricCollector implements MetricCollector {
       String _sql, boolean _includeHostname, String _gaugePrefix,
       String[] _staticLabelNames, String[] _staticLabelValues,
       String[] _sqlLabelColumns, String[] _valueColumns) {
+    this(_logger, _registry, _config, _connMan, health, _interval, timeoutSeconds, _isMultiRow,
+        _sql, _includeHostname, _gaugePrefix, _staticLabelNames, _staticLabelValues,
+        _sqlLabelColumns, _valueColumns, "single",
+        StringUtils.isNonEmpty(_gaugePrefix) ? _gaugePrefix : "query");
+  }
+
+  public SqlMetricCollector(AppLogger _logger, CollectorRegistry _registry, ExporterSettings _config,
+      JdbcConnectionProvider _connMan, ExporterHealth.Query health,
+      long _interval, int timeoutSeconds,
+      boolean _isMultiRow,
+      String _sql, boolean _includeHostname, String _gaugePrefix,
+      String[] _staticLabelNames, String[] _staticLabelValues,
+      String[] _sqlLabelColumns, String[] _valueColumns, String targetId, String queryName) {
     m_logger = _logger;
+    this.targetId = targetId;
+    this.queryName = queryName;
     m_prepSql = new LinkedList<String>(Arrays.asList(_sql.split("; ")));
     m_sql = m_prepSql.removeLast();
 
@@ -95,18 +112,6 @@ public class SqlMetricCollector implements MetricCollector {
     m_config = _config;
     m_connMan = _connMan;
     this.health = health;
-    m_sqlThread = new Thread(() -> {
-      while (!Thread.currentThread().isInterrupted()) {
-        try {
-          gatherData();
-          Thread.sleep(1000 * m_interval);
-        } catch (InterruptedException e) {
-          Thread.currentThread().interrupt();
-        }
-      }
-    }, "ograc-sql-collector");
-    m_sqlThread.setDaemon(true);
-
     staticNames = _staticLabelNames == null ? new String[0]
         : Arrays.copyOf(_staticLabelNames, _staticLabelNames.length);
     m_staticLabelValues = _staticLabelValues == null || _staticLabelValues.length != staticNames.length
@@ -121,12 +126,24 @@ public class SqlMetricCollector implements MetricCollector {
 
   }
 
-  public void start() {
-    m_sqlThread.start();
-  }
+  public long getIntervalSeconds() { return m_interval; }
 
   public void stop() {
-    m_sqlThread.interrupt();
+    stopped = true;
+    PreparedStatement statement = m_statement;
+    if (statement != null) {
+      try {
+        statement.cancel();
+      } catch (SQLException ignored) {
+        // Closing the connection below is the final cancellation fallback.
+      }
+      try {
+        statement.close();
+      } catch (SQLException ignored) {
+        // The statement may already have been closed by the driver.
+      }
+    }
+    m_connMan.close();
   }
 
   private void initializeColumns(ResultSetMetaData metadata) throws SQLException {
@@ -172,7 +189,7 @@ public class SqlMetricCollector implements MetricCollector {
         m_logger.printfln_verbose(
             "registering collector: column %s of type %s (gauge name '%s') [value_columns; rest are labels]",
             columnName, columnTypeStr, gaugeName);
-        getGauge(gaugeName, columnLabel);
+        getGauge(gaugeName, columnLabel, columnName);
       }
       if (m_gauges.isEmpty()) {
         m_logger.println_warn("No value columns registered for SQL: " + m_sql);
@@ -212,7 +229,7 @@ public class SqlMetricCollector implements MetricCollector {
         String gaugeName = getGaugeName(columnName, null);
         m_logger.printfln_verbose("registering collector: column %s of type %s (gauge name '%s')", columnName,
             columnTypeStr, gaugeName);
-        getGauge(gaugeName, columnLabel);
+        getGauge(gaugeName, columnLabel, columnName);
       }
       if (m_gauges.isEmpty()) {
         m_logger.println_warn("No numeric value columns for SQL (after excluding label_columns): " + m_sql);
@@ -235,7 +252,7 @@ public class SqlMetricCollector implements MetricCollector {
           String gaugeName = getGaugeName(columnName, null);
           m_logger.printfln_verbose("registering collector: column %s of type %s (gauge name '%s')", columnName,
               columnTypeStr, gaugeName);
-          getGauge(gaugeName, columnLabel);
+          getGauge(gaugeName, columnLabel, columnName);
         }
         if (m_gauges.isEmpty()) {
           m_logger.println_warn("No numeric data for SQL: " + m_sql);
@@ -326,17 +343,15 @@ public class SqlMetricCollector implements MetricCollector {
     return _v.replace('\n', ' ').replace('\r', ' ').trim();
   }
 
-  private Gauge getGauge(String _gaugeName, final String _help) {
-    Gauge gauge = m_gauges.get(_gaugeName);
+  private SqlSnapshotMetric getGauge(String _gaugeName, final String _help, String column) {
+    SqlSnapshotMetric gauge = m_gauges.get(_gaugeName);
     if (null != gauge) {
       return gauge;
     }
-    m_logger.printfln_verbose("registering gauge: %s", _gaugeName);
-    Gauge.Builder builder = Gauge.build().name(_gaugeName).help(_help);
-    if (m_promLabelNames.length > 0) {
-      builder.labelNames(m_promLabelNames);
-    }
-    Gauge ret = builder.register(m_registry);
+    m_logger.printfln_verbose("registering SQL metric: %s", _gaugeName);
+    SqlSnapshotMetric ret = new SqlSnapshotMetric(_gaugeName, _help, m_promLabelNames,
+        m_config.isCounterColumn(queryName, column), m_config.getCounterRows(queryName, column));
+    ret.register(m_registry);
     m_gauges.put(_gaugeName, ret);
     return ret;
   }
@@ -357,52 +372,86 @@ public class SqlMetricCollector implements MetricCollector {
   }
 
   private void gatherData() {
+    if (stopped) {
+      return;
+    }
     synchronized (m_requestLock) {
+      if (stopped) {
+        return;
+      }
       long started = System.nanoTime();
-      m_logger.println_verbose("gathering metrics..." + m_sql);
+      CollectionStage stage = new CollectionStage("connect");
       boolean succeeded = false;
+      boolean previousInitialized = initialized;
+      Set<String> previousNames = new HashSet<>(m_gauges.keySet());
+      stagedValues = new java.util.ArrayList<>();
       try {
         QueryDeadline deadline = new QueryDeadline(m_connMan.getConnection(), timeoutSeconds);
         try (QueryDeadline ignored = deadline) {
           for (String stmt : m_prepSql) {
+            stage.name = "pre_query";
             try (Statement s = m_connMan.getConnection().createStatement()) {
               deadline.applyTo(s);
               s.executeQuery(stmt);
             }
           }
-          collectResult(deadline);
+          collectResult(deadline, stage);
         } catch (SQLException e) {
           throw deadline.translate(e);
         }
-        m_lastSuccessTs = System.currentTimeMillis();
-        succeeded = true;
+        stagedValues.forEach(Runnable::run);
+        succeeded = stage.invalidSamples == 0;
+        if (succeeded) {
+          m_lastSuccessTs = System.currentTimeMillis();
+          m_logger.printfln_verbose(
+              "Collection succeeded target=%s query=%s elapsed_ms=%d",
+              logValue(targetId), logValue(queryName), elapsedMillis(started));
+        } else {
+          m_logger.printfln_err(
+              "Collection incomplete target=%s query=%s invalid_samples=%d elapsed_ms=%d",
+              logValue(targetId), logValue(queryName), stage.invalidSamples, elapsedMillis(started));
+        }
       } catch (Exception e) {
-        m_logger.println_err("ERROR!! ABORTING COLLECTION!! Cause: " + e.getLocalizedMessage());
-        m_logger.exception(e);
+        if (!stopped) {
+          m_logger.printfln_err(
+              "Collection failed target=%s query=%s stage=%s elapsed_ms=%d error_type=%s sql_state=%s",
+              logValue(targetId), logValue(queryName), stage.name, elapsedMillis(started),
+              e.getClass().getSimpleName(), sqlState(e));
+          m_logger.printExceptionStack_verbose(e);
+        }
         if (e instanceof SQLException || e instanceof IOException) {
           m_statement = null;
           m_connMan.discardConnection();
         }
-        for (Gauge gauge : m_gauges.values()) {
-          m_registry.unregister(gauge);
+        for (String name : new HashSet<>(m_gauges.keySet())) {
+          if (!previousNames.contains(name)) m_registry.unregister(m_gauges.remove(name));
         }
-        m_gauges.clear();
-        initialized = false;
+        initialized = previousInitialized;
       } finally {
+        stagedValues = null;
+        if (m_statement != null) { try { m_statement.close(); } catch (SQLException ignored) { } }
+        m_statement = null;
+        if (!m_prepSql.isEmpty()) m_connMan.discardConnection();
+        else m_connMan.releaseConnection();
         health.record(succeeded, m_lastSuccessTs, System.nanoTime() - started);
       }
     }
   }
 
-  private void collectResult(QueryDeadline deadline) throws SQLException, IOException {
+  private void collectResult(QueryDeadline deadline, CollectionStage stage) throws SQLException, IOException {
+    stage.name = "prepare";
     PreparedStatement statement = getStatement();
     deadline.applyTo(statement);
+    stage.name = "execute";
     try (ResultSet rs = statement.executeQuery()) {
+      stage.name = "metadata";
       ResultSetMetaData meta = rs.getMetaData();
       if (!initialized) {
+        stage.name = "initialize_metrics";
         initializeColumns(meta);
         initialized = true;
       }
+      stage.name = "read_result";
       int columnCount = meta.getColumnCount();
 
       if (m_sqlRowLabelMode) {
@@ -421,7 +470,7 @@ public class SqlMetricCollector implements MetricCollector {
           if (m_explicitValueJdbcIndices != null) {
             for (int idx : m_explicitValueJdbcIndices) {
               String columnName = meta.getColumnName(idx);
-              Gauge gauge = m_gauges.get(getGaugeName(columnName, null));
+              SqlSnapshotMetric gauge = m_gauges.get(getGaugeName(columnName, null));
               if (gauge == null) {
                 continue;
               }
@@ -429,11 +478,7 @@ public class SqlMetricCollector implements MetricCollector {
               if (value == null) {
                 continue;
               }
-              if (m_promLabelNames.length == 0) {
-                gauge.set(value);
-              } else {
-                gauge.labels(fullLabelValues).set(value);
-              }
+              stageSample(gauge, columnName, fullLabelValues, value, stage);
             }
           } else {
             for (int i = 1; i <= columnCount; i++) {
@@ -444,7 +489,7 @@ public class SqlMetricCollector implements MetricCollector {
                 continue;
               }
               String columnName = meta.getColumnName(i);
-              Gauge gauge = m_gauges.get(getGaugeName(columnName, null));
+              SqlSnapshotMetric gauge = m_gauges.get(getGaugeName(columnName, null));
               if (gauge == null) {
                 continue;
               }
@@ -452,11 +497,7 @@ public class SqlMetricCollector implements MetricCollector {
               if (value == null) {
                 continue;
               }
-              if (m_promLabelNames.length == 0) {
-                gauge.set(value);
-              } else {
-                gauge.labels(fullLabelValues).set(value);
-              }
+              stageSample(gauge, columnName, fullLabelValues, value, stage);
             }
           }
         }
@@ -465,7 +506,7 @@ public class SqlMetricCollector implements MetricCollector {
           String multiRowName = "";
           for (int i = 1; i <= columnCount; i++) {
             String columnName = meta.getColumnName(i);
-            final Gauge gauge;
+            final SqlSnapshotMetric gauge;
             if (m_isMultiRow) {
               if (1 == i) {
                 multiRowName = rs.getString(i);
@@ -475,7 +516,7 @@ public class SqlMetricCollector implements MetricCollector {
                 continue;
               }
               String gaugeName = getGaugeName(columnName, multiRowName);
-              gauge = getGauge(gaugeName, columnName);
+              gauge = getGauge(gaugeName, columnName, columnName);
             } else {
               if (!isValueColumnIndex(meta, i)) {
                 continue;
@@ -491,17 +532,36 @@ public class SqlMetricCollector implements MetricCollector {
               continue;
             }
 
-            if (m_promLabelNames.length == 0) {
-              gauge.set(value);
-            } else {
-              gauge.labels(m_staticLabelValues).set(value);
-            }
+            writeSample(gauge, columnName, m_staticLabelValues, value, stage);
           }
           if (!m_scanAllRows) {
             break;
           }
         }
       }
+    }
+  }
+
+  private void stageSample(SqlSnapshotMetric metric, String column, String[] labels,
+      double value, CollectionStage stage) {
+    String[] copy = labels.clone();
+    stagedValues.add(() -> writeSample(metric, column, copy, value, stage));
+  }
+
+  private void writeSample(SqlSnapshotMetric metric, String column, String[] labels,
+      double value, CollectionStage stage) {
+    try {
+      if (m_promLabelNames.length == 0) {
+        metric.set(value);
+      } else {
+        metric.labels(labels).set(value);
+      }
+    } catch (SqlSnapshotMetric.InvalidSampleException e) {
+      stage.invalidSamples++;
+      // Avoid printing arbitrary SQL label values, which may contain sensitive text.
+      m_logger.printfln_err(
+          "Invalid counter sample target=%s query=%s column=%s value=%s reason=nonfinite_or_negative",
+          logValue(targetId), logValue(queryName), logValue(column), Double.toString(value));
     }
   }
 
@@ -512,8 +572,38 @@ public class SqlMetricCollector implements MetricCollector {
     return m_statement;
   }
 
+  private static long elapsedMillis(long startedNanos) {
+    return (System.nanoTime() - startedNanos) / 1_000_000;
+  }
+
+  private static String sqlState(Throwable error) {
+    for (Throwable current = error; current != null && current.getCause() != current; current = current.getCause()) {
+      if (current instanceof SQLException) {
+        String state = ((SQLException) current).getSQLState();
+        return state == null ? "none" : logValue(state);
+      }
+    }
+    return "none";
+  }
+
+  private static String logValue(String value) {
+    if (value == null || value.isEmpty()) {
+      return "unknown";
+    }
+    return value.replace('\r', ' ').replace('\n', ' ').replace(' ', '_');
+  }
+
+  private static final class CollectionStage {
+    private String name;
+    private int invalidSamples;
+
+    private CollectionStage(String name) {
+      this.name = name;
+    }
+  }
+
   public void collectWithin(int _millisTolerance) throws SQLException {
-    if (System.currentTimeMillis() - m_lastSuccessTs > _millisTolerance) {
+    if (!stopped && System.currentTimeMillis() - m_lastSuccessTs > _millisTolerance) {
       gatherData();
     }
   }

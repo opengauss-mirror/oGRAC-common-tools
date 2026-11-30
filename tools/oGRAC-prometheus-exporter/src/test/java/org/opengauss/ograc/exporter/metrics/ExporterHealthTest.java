@@ -6,12 +6,15 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.Statement;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.github.theprez.jcmdutils.AppLogger;
 import io.prometheus.client.CollectorRegistry;
 import org.junit.Test;
 import org.opengauss.ograc.exporter.config.ExporterSettings;
 import org.opengauss.ograc.exporter.db.JdbcConnectionProvider;
+import org.opengauss.ograc.exporter.db.ConnectionRetryPolicy;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -31,8 +34,10 @@ public class ExporterHealthTest {
           + ";IFEXISTS=TRUE\",\"username\":\"sa\",\"password\":\"test\"}";
       Files.write(config, json.getBytes(StandardCharsets.UTF_8));
       ExporterSettings settings = new ExporterSettings(logger, config.toFile());
-      probe = new JdbcConnectionProvider(settings);
-      query = new JdbcConnectionProvider(settings);
+      AtomicLong now = new AtomicLong();
+      ConnectionRetryPolicy retryPolicy = new ConnectionRetryPolicy(now::get);
+      probe = new JdbcConnectionProvider(settings, retryPolicy);
+      query = new JdbcConnectionProvider(settings, retryPolicy);
       SqlMetricCollector collector = new SqlMetricCollector(logger, registry, settings,
           query, health.registerQuery("stats"), 60, 5, false, "SELECT COUNTER FROM TEST_STATS",
           false, "STATS", new String[0], new String[0], new String[0], new String[0]);
@@ -49,6 +54,7 @@ public class ExporterHealthTest {
         statement.execute("CREATE SCHEMA SYS");
         statement.execute("CREATE TABLE SYS.SYS_DUMMY (DUMMY INT)");
         statement.execute("INSERT INTO SYS.SYS_DUMMY VALUES (1)");
+        now.addAndGet(TimeUnit.SECONDS.toNanos(5));
         health.probeDatabase(probe, logger);
         assertEquals(1.0, registry.getSampleValue("ograc_db_up"), 0.0);
         collector.collectWithin(-1);
