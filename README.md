@@ -1,4 +1,4 @@
-# oGRAC-common-tools
+# oGRAC Common Tools
 
 oGRAC 定制适配的**公共工具与 agent skill** 仓库：可复用的测试 / 运维 / 开发 skill，配套脚本，以及 BenchmarkSQL 的 oGRAC 分支源码。
 
@@ -56,6 +56,10 @@ skill 的命名、字段与摆放规则见 [`docs/skill-spec.md`](docs/skill-spe
 - 同一套检查在流水线里跑：[`.gitcode/workflows/gate.yml`](.gitcode/workflows/gate.yml)，PR 提交与更新时自动执行。
 - 每项整改的负责人、验收标准和进度见 [`docs/migration-map.md`](docs/migration-map.md)。
 - 变更记录见 [`CHANGELOG.md`](CHANGELOG.md)。
+
+### oGRAC-prometheus-exporter
+
+oGRAC 数据库 Prometheus 指标采集工具。使用说明见 [`tools/oGRAC-prometheus-exporter/README.md`](tools/oGRAC-prometheus-exporter/README.md)。
 
 ## 许可证
 

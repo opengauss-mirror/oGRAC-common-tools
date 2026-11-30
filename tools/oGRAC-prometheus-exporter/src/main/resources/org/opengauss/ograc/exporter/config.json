@@ -1,0 +1,193 @@
+{
+  "port": 9853,
+  "driver_class": "org.opengauss.Driver",
+  "jdbc_url": "jdbc:oGRAC://db.example.com:20033",
+  "username": "sys",
+  "password": "CHANGE_ME",
+  "hostname": "opanGauss214",
+
+  "queries": [
+    {
+      "name": "SESSION_ACTIVE_STATUS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "SESSION_ACTIVE_STATUS",
+      "sql": "select count(CASE WHEN STATUS = 'ACTIVE' THEN 1 END) as active_count, count(*) as sum_count from dv_sessions"
+    },
+    {
+      "name": "HIT_RATIO_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "HIT_RATIO_STATS",
+      "sql": "SELECT SUM(HIT_RATIO) as SUM_RATIO, COUNT(*) as SUM_COUNT FROM DV_BUFFER_ACCESS_STATS"
+    },
+    {
+      "name": "MEMORY_USAGE_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "MEMORY_USAGE_STATS",
+      "label_columns": ["NAME"],
+      "value_columns": ["TOTAL", "USED"],
+      "sql": "SELECT NAME, TOTAL, USED FROM DV_MEM_STATS WHERE NAME='shared_buf' OR NAME='sessions' OR NAME='data_buf'"
+    },
+    {
+      "name": "CKPT_STATUS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "CKPT_STATUS",
+      "label_columns": ["TYPE"],
+      "value_columns": ["FLUSH_PAGES", "TASK_COUNT", "RUN_TIME", "WAIT_COUNT", "CLEAN_EDP"],
+      "sql": "SELECT TYPE, FLUSH_PAGES, TASK_COUNT, RUN_TIME, WAIT_COUNT, CLEAN_EDP FROM DV_CKPT_STATS"
+    },
+    {
+      "name": "USERS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "USERS",
+      "label_columns": ["USERNAME"],
+      "value_columns": ["USER_ID", "FAILED_LOGINS"],
+      "sql": "SELECT USERNAME, USER_ID, FAILED_LOGINS FROM DV_USERS"
+    },
+    {
+      "name": "SESSION_GLOBAL_STATUS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "SESSION_GLOBAL_STATUS",
+      "label_columns": ["NAME"],
+      "value_columns": ["VALUE"],
+      "sql": "SELECT NAME, VALUE FROM DV_SYS_STATS"
+    },
+    {
+      "name": "CR_FILE_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "CR_FILE_STATS",
+      "label_columns": ["NAME"],
+      "value_columns": ["VALUE"],
+      "sql": "SELECT NAME, VALUE FROM DV_SYS_STATS WHERE NAME IN ('cr gets', 'cr reads', 'dcs cr reads', 'dcs cr gets', 'dcs cr sends', 'dcs buffer gets', 'dcs buffer sends', 'cr pool capacity', 'cr pool used')"
+    },
+    {
+      "name": "DATA_FILE_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "DATA_FILE_STATS",
+      "label_columns": ["FILE_NAME"],
+      "value_columns": ["BYTES", "ALLOC_SIZE", "MAX_SIZE", "HIGH_WATER_MARK"],
+      "sql": "SELECT FILE_NAME, BYTES, ALLOC_SIZE, MAX_SIZE, HIGH_WATER_MARK FROM DV_DATA_FILES"
+    },
+    {
+      "name": "DB_TABLE_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "DB_TABLE_STATS",
+      "sql": "SELECT SUM(BYTES) AS BYTES FROM DB_TABLES"
+    },
+    {
+      "name": "SYS_EVENTS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "SYS_EVENTS",
+      "label_columns": ["EVENT", "WAIT_CLASS"],
+      "value_columns": ["TOTAL_WAITS", "TIME_WAITED", "AVERAGE_WAIT"],
+      "sql": "SELECT EVENT, WAIT_CLASS, TOTAL_WAITS, TIME_WAITED, AVERAGE_WAIT FROM DV_SYS_EVENTS"
+    },
+    {
+      "name": "LATCH_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "LATCH_STATS",
+      "label_columns": ["NAME"],
+      "value_columns": ["GETS", "MISSES", "SPIN_GETS", "WAIT_TIME"],
+      "sql": "SELECT NAME, GETS, MISSES, SPIN_GETS, WAIT_TIME FROM DV_LATCHS"
+    },
+    {
+      "name": "WAIT_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "WAIT_STATS",
+      "label_columns": ["CLASS"],
+      "value_columns": ["COUNT", "TIME"],
+      "sql": "SELECT CLASS, COUNT, TIME FROM DV_WAIT_STATS"
+    },
+    {
+      "name": "BUFFER_POOL_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "BUFFER_POOL_STATS",
+      "label_columns": ["NAME"],
+      "value_columns": ["SET_MSIZE", "CNUM_REPL", "CNUM_WRITE", "CNUM_FREE", "CNUM_PINNED", "CNUM_RO", "RECYCLED", "WRITE_LEN"],
+      "sql": "SELECT NAME, SET_MSIZE, CNUM_REPL, CNUM_WRITE, CNUM_FREE, CNUM_PINNED, CNUM_RO, RECYCLED, WRITE_LEN FROM DV_BUFFER_POOL_STATS"
+    },
+    {
+      "name": "BUFFER_PAGE_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "BUFFER_PAGE_STATS",
+      "label_columns": ["TYPE"],
+      "value_columns": ["CNUM_TOTAL", "CNUM_CLEAN", "CNUM_DIRTY"],
+      "sql": "SELECT TYPE, CNUM_TOTAL, CNUM_CLEAN, CNUM_DIRTY FROM DV_BUFFER_PAGE_STATS"
+    },
+    {
+      "name": "DRC_INFO_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "DRC_INFO_STATS",
+      "label_columns": ["DRC_INFO_NAME"],
+      "value_columns": ["COUNT"],
+      "sql": "SELECT DRC_INFO_NAME, COUNT FROM DV_DRC_INFO"
+    },
+    {
+      "name": "DRC_RES_RATIO",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "DRC_RES_RATIO",
+      "label_columns": ["DRC_RESOURCE"],
+      "value_columns": ["USED", "TOTAL"],
+      "sql": "SELECT DRC_RESOURCE, USED, TOTAL FROM DV_DRC_RES_RATIO"
+    },
+    {
+      "name": "DRC_BUF_INFO",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "DRC_BUF_INFO",
+      "label_columns": ["FILE_ID", "PAGE_ID"],
+      "value_columns": ["OWNER_ID", "CONVERTQ_LEN", "MASTER_ID", "LSN"],
+      "sql": "SELECT FILE_ID, PAGE_ID, OWNER_ID, CONVERTQ_LEN, MASTER_ID, LSN FROM DV_DRC_BUF_INFO"
+    },
+    {
+      "name": "DRC_LOCAL_LOCK_INFO",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "DRC_LOCAL_LOCK_INFO",
+      "label_columns": ["DRID_TYPE"],
+      "value_columns": ["COUNT", "IS_LOCKED", "LOCK_MODE"],
+      "sql": "SELECT DRID_TYPE, COUNT, IS_LOCKED, LOCK_MODE FROM DV_DRC_LOCAL_LOCK_INFO"
+    },
+    {
+      "name": "DSS_TIME_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "DSS_TIME_STATS",
+      "value_columns": ["PREAD_WAIT_COUNT", "PREAD_WAIT_TIME", "PWRITE_WAIT_COUNT", "PWRITE_WAIT_TIME", "PREAD_SYN_META_WAIT_COUNT", "PREAD_SYN_META_WAIT_TIME", "PWRITE_SYN_META_WAIT_COUNT", "PWRITE_SYN_META_WAIT_TIME", "PREAD_DISK_WAIT_COUNT", "PREAD_DISK_WAIT_TIME", "PWRITE_DISK_WAIT_COUNT", "PWRITE_DISK_WAIT_TIME", "FOPEN_WAIT_COUNT", "FOPEN_WAIT_TIME", "STAT_WAIT_COUNT", "STAT_WAIT_TIME", "LOCK_VG_WAIT_COUNT", "LOCK_VG_WAIT_TIME", "LATCH_CONTEXT_WAIT_COUNT", "LATCH_CONTEXT_WAIT_TIME"],
+      "sql": "SELECT PREAD_WAIT_COUNT, PREAD_WAIT_TIME, PWRITE_WAIT_COUNT, PWRITE_WAIT_TIME, PREAD_SYN_META_WAIT_COUNT, PREAD_SYN_META_WAIT_TIME, PWRITE_SYN_META_WAIT_COUNT, PWRITE_SYN_META_WAIT_TIME, PREAD_DISK_WAIT_COUNT, PREAD_DISK_WAIT_TIME, PWRITE_DISK_WAIT_COUNT, PWRITE_DISK_WAIT_TIME, FOPEN_WAIT_COUNT, FOPEN_WAIT_TIME, STAT_WAIT_COUNT, STAT_WAIT_TIME, LOCK_VG_WAIT_COUNT, LOCK_VG_WAIT_TIME, LATCH_CONTEXT_WAIT_COUNT, LATCH_CONTEXT_WAIT_TIME FROM DV_DSS_TIME_STATS"
+    },
+    {
+      "name": "SLOW_SQL",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "SLOW_SQL",
+      "label_columns": ["SQL_ID", "SQL_TEXT"],
+      "value_columns": ["ELAPSED_TIME", "DISK_READ_COUNT", "BUFFER_GET_COUNT", "CR_GET_COUNT", "PROCESSED_ROWS"],
+      "sql": "SELECT SQL_ID, SQL_TEXT, ELAPSED_TIME, DISK_READ_COUNT, BUFFER_GET_COUNT, CR_GET_COUNT, PROCESSED_ROWS FROM (SELECT SQL_ID, SQL_TEXT, ELAPSED_TIME, DISK_READ_COUNT, BUFFER_GET_COUNT, CR_GET_COUNT, PROCESSED_ROWS FROM DV_SLOW_SQL ORDER BY ELAPSED_TIME DESC) WHERE ROWNUM <= 10"
+    },
+    {
+      "name": "LOG_FILE_STATS",
+      "interval": 60,
+      "enabled": true,
+      "prefix": "LOG_FILE_STATS",
+      "label_columns": ["FILE_NAME", "STATUS", "TYPE"],
+      "value_columns": ["BYTES", "WRITE_POS", "FREE_SIZE", "BLOCK_SIZE"],
+      "sql": "SELECT FILE_NAME, STATUS, TYPE, BYTES, WRITE_POS, FREE_SIZE, BLOCK_SIZE FROM DV_LOG_FILES"
+    }
+  ]
+}

@@ -30,3 +30,7 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Maven / Exporter build outputs
+**/target/
+*.class
