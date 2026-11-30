@@ -1,0 +1,25 @@
+{
+  "collection_parallelism": 4,
+  "collection_queue_capacity": 128,
+  "refresh_wait_seconds": 10,
+  "connect_timeout_seconds": 5,
+  "socket_timeout_seconds": 15,
+  "port": 9853,
+  "query_config_file": "config.json",
+  "targets": [
+    {
+      "id": "cluster_a_db1",
+      "jdbc_url": "jdbc:oGRAC://<DB_IP_1>:20033",
+      "username": "YOUR_DB_USER",
+      "password": "CHANGE_ME",
+      "hostname": "cluster-a-db1"
+    },
+    {
+      "id": "cluster_b_db1",
+      "jdbc_url": "jdbc:oGRAC://<DB_IP_2>:20033",
+      "username": "YOUR_DB_USER",
+      "password": "CHANGE_ME",
+      "hostname": "cluster-b-db1"
+    }
+  ]
+}

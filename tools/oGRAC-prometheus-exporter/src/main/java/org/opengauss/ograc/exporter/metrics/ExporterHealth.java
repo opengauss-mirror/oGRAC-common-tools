@@ -17,6 +17,7 @@ public final class ExporterHealth {
   private final Gauge querySuccess;
   private final Gauge lastSuccess;
   private final Gauge duration;
+  private volatile long lastProbeFailureLogMillis;
 
   public ExporterHealth(CollectorRegistry registry) {
     databaseUp = gauge(registry, "ograc_db_up", "Whether the latest oGRAC connectivity probe succeeded.");
@@ -32,6 +33,10 @@ public final class ExporterHealth {
   }
 
   public void probeDatabase(JdbcConnectionProvider provider, AppLogger logger) {
+    probeDatabase(provider, logger, "single");
+  }
+
+  public void probeDatabase(JdbcConnectionProvider provider, AppLogger logger, String targetId) {
     try {
       Connection connection = provider.getConnection();
       boolean up;
@@ -46,7 +51,12 @@ public final class ExporterHealth {
     } catch (SQLException | IOException | RuntimeException e) {
       databaseUp.set(0);
       provider.discardConnection();
-      logger.printfln_verbose("oGRAC connectivity probe failed: %s", e.getLocalizedMessage());
+      long now = System.currentTimeMillis();
+      if (now - lastProbeFailureLogMillis >= 60_000) {
+        logger.printfln_err("Database probe failed target=%s error_type=%s sql_state=%s",
+            logValue(targetId), e.getClass().getSimpleName(), sqlState(e));
+        lastProbeFailureLogMillis = now;
+      }
     }
   }
 
@@ -56,6 +66,23 @@ public final class ExporterHealth {
 
   private static Gauge queryGauge(CollectorRegistry registry, String name, String help) {
     return Gauge.build().name(name).help(help).labelNames("query").register(registry);
+  }
+
+  private static String sqlState(Throwable error) {
+    for (Throwable current = error; current != null && current.getCause() != current; current = current.getCause()) {
+      if (current instanceof SQLException) {
+        String state = ((SQLException) current).getSQLState();
+        return state == null ? "none" : logValue(state);
+      }
+    }
+    return "none";
+  }
+
+  private static String logValue(String value) {
+    if (value == null || value.isEmpty()) {
+      return "unknown";
+    }
+    return value.replace('\r', ' ').replace('\n', ' ').replace(' ', '_');
   }
 
   public static final class Query {

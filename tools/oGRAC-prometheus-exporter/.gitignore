@@ -13,4 +13,4 @@ buildNumber.properties
 settings.json
 prom.yml
 config.json
-!src/main/resources/org/opengauss/ograc/exporter/config.json
+!config/exporter/config.json

@@ -1,0 +1,22 @@
+# Alertmanager 邮件通知示例，由 Alertmanager 加载，不要合并到 prometheus.yml。
+# 所有 example.com 地址和密码均为占位值，必须替换后才能发送邮件。
+# 本例适用于支持 STARTTLS 的 587 端口；其他端口和认证方式按邮件服务商要求配置。
+global:
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'sender@example.com'
+  smtp_auth_username: 'sender@example.com'
+  smtp_auth_password: 'REPLACE_WITH_SMTP_PASSWORD_OR_AUTH_CODE'
+  smtp_require_tls: true
+
+route:
+  receiver: email
+  group_by: ['alertname', 'job', 'instance']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+
+receivers:
+  - name: email
+    email_configs:
+      - to: 'recipient@example.com'
+        send_resolved: true

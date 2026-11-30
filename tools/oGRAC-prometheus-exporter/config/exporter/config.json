@@ -1,10 +1,15 @@
 {
+  "collection_parallelism": 4,
+  "collection_queue_capacity": 128,
+  "refresh_wait_seconds": 10,
+  "connect_timeout_seconds": 5,
+  "socket_timeout_seconds": 15,
   "port": 9853,
   "driver_class": "org.opengauss.Driver",
-  "jdbc_url": "jdbc:oGRAC://db.example.com:20033",
-  "username": "sys",
+  "jdbc_url": "jdbc:oGRAC://<DB_IP>:20033",
+  "username": "YOUR_DB_USER",
   "password": "CHANGE_ME",
-  "hostname": "opanGauss214",
+  "hostname": "cluster-a-db1",
 
   "queries": [
     {
@@ -32,6 +37,7 @@
     },
     {
       "name": "CKPT_STATUS",
+      "counter_columns": ["FLUSH_PAGES","WAIT_COUNT","TASK_COUNT","RUN_TIME","CLEAN_EDP"],
       "interval": 60,
       "enabled": true,
       "prefix": "CKPT_STATUS",
@@ -50,6 +56,7 @@
     },
     {
       "name": "SESSION_GLOBAL_STATUS",
+      "counter_rows": {"VALUE":["sql executions","sql execution total time","sql execution cpu time","sql execution net time","sql execution io time","sql parses","sql hard parses","sql parses time","SELECT executions","SELECT execution time","UPDATE executions","UPDATE execution time","INSERT executions","INSERT execution time","DELETE executions","DELETE execution time","commits","rollbacks","temporary tablespace allocates","buffer gets","cr gets","cr reads","dcs cr reads","dcs cr gets","dcs cr sends","dcs buffer gets","dcs buffer sends","sorts","sort on disk","user logons cumulation","user calls","redo writes","redo write time","redo write size","redo space requests","redo log switch count","DBWR disk writes","DBWR double writes","DBWR disk write time","undo disk reads","undo buffer reads","undo shrink times","pcr construct count","bcr construct count","redo write size count(4K)","redo write size count(8K)","redo write size count(16K)","redo write size count(32K)","redo write size count(64K)","redo write size count(128K)","redo write size count(256K)","redo write size count(512K)","redo write size count(1M)","redo write size count(> 1M)"]},
       "interval": 60,
       "enabled": true,
       "prefix": "SESSION_GLOBAL_STATUS",
@@ -59,6 +66,7 @@
     },
     {
       "name": "CR_FILE_STATS",
+      "counter_rows": {"VALUE":["cr gets","cr reads","dcs cr reads","dcs cr gets","dcs cr sends","dcs buffer gets","dcs buffer sends"]},
       "interval": 60,
       "enabled": true,
       "prefix": "CR_FILE_STATS",
@@ -84,6 +92,7 @@
     },
     {
       "name": "SYS_EVENTS",
+      "counter_columns": ["TOTAL_WAITS","TIME_WAITED"],
       "interval": 60,
       "enabled": true,
       "prefix": "SYS_EVENTS",
@@ -93,6 +102,7 @@
     },
     {
       "name": "LATCH_STATS",
+      "counter_columns": ["GETS","MISSES","SPIN_GETS","WAIT_TIME"],
       "interval": 60,
       "enabled": true,
       "prefix": "LATCH_STATS",
@@ -102,6 +112,7 @@
     },
     {
       "name": "WAIT_STATS",
+      "counter_columns": ["COUNT"],
       "interval": 60,
       "enabled": true,
       "prefix": "WAIT_STATS",
@@ -114,9 +125,9 @@
       "interval": 60,
       "enabled": true,
       "prefix": "BUFFER_POOL_STATS",
-      "label_columns": ["NAME"],
+      "label_columns": ["NAME", "ID"],
       "value_columns": ["SET_MSIZE", "CNUM_REPL", "CNUM_WRITE", "CNUM_FREE", "CNUM_PINNED", "CNUM_RO", "RECYCLED", "WRITE_LEN"],
-      "sql": "SELECT NAME, SET_MSIZE, CNUM_REPL, CNUM_WRITE, CNUM_FREE, CNUM_PINNED, CNUM_RO, RECYCLED, WRITE_LEN FROM DV_BUFFER_POOL_STATS"
+      "sql": "SELECT ID, NAME, SET_MSIZE, CNUM_REPL, CNUM_WRITE, CNUM_FREE, CNUM_PINNED, CNUM_RO, RECYCLED, WRITE_LEN FROM DV_BUFFER_POOL_STATS"
     },
     {
       "name": "BUFFER_PAGE_STATS",
@@ -146,9 +157,18 @@
       "sql": "SELECT DRC_RESOURCE, USED, TOTAL FROM DV_DRC_RES_RATIO"
     },
     {
+      "name": "DRC_BUF_SUMMARY",
+      "interval": 300,
+      "timeout_seconds": 15,
+      "enabled": true,
+      "prefix": "DRC_BUF_SUMMARY",
+      "value_columns": ["PAGE_COUNT", "MAX_QUEUE_LEN", "AVG_QUEUE_LEN", "QUEUED_PAGE_COUNT"],
+      "sql": "SELECT COUNT(*) AS PAGE_COUNT, COALESCE(MAX(CONVERTQ_LEN), 0) AS MAX_QUEUE_LEN, COALESCE(AVG(CONVERTQ_LEN), 0) AS AVG_QUEUE_LEN, COALESCE(SUM(CASE WHEN CONVERTQ_LEN > 0 THEN 1 ELSE 0 END), 0) AS QUEUED_PAGE_COUNT FROM DV_DRC_BUF_INFO"
+    },
+    {
       "name": "DRC_BUF_INFO",
       "interval": 60,
-      "enabled": true,
+      "enabled": false,
       "prefix": "DRC_BUF_INFO",
       "label_columns": ["FILE_ID", "PAGE_ID"],
       "value_columns": ["OWNER_ID", "CONVERTQ_LEN", "MASTER_ID", "LSN"],
@@ -165,6 +185,7 @@
     },
     {
       "name": "DSS_TIME_STATS",
+      "counter_columns": ["PREAD_WAIT_COUNT","PREAD_WAIT_TIME","PWRITE_WAIT_COUNT","PWRITE_WAIT_TIME","PREAD_SYN_META_WAIT_COUNT","PREAD_SYN_META_WAIT_TIME","PWRITE_SYN_META_WAIT_COUNT","PWRITE_SYN_META_WAIT_TIME","PREAD_DISK_WAIT_COUNT","PREAD_DISK_WAIT_TIME","PWRITE_DISK_WAIT_COUNT","PWRITE_DISK_WAIT_TIME","FOPEN_WAIT_COUNT","FOPEN_WAIT_TIME","STAT_WAIT_COUNT","STAT_WAIT_TIME","LOCK_VG_WAIT_COUNT","LOCK_VG_WAIT_TIME","LATCH_CONTEXT_WAIT_COUNT","LATCH_CONTEXT_WAIT_TIME"],
       "interval": 60,
       "enabled": true,
       "prefix": "DSS_TIME_STATS",
