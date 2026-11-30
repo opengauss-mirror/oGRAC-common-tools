@@ -1,0 +1,68 @@
+#!/bin/bash
+# 执行节点基础信息巡检（只读）：CPU / 磁盘 / 网卡 / SCSI
+#
+# 用途：本 skill 的示例载荷。无参数、无破坏性操作，适合验证「建流水线 -> 构建 -> 看日志」整条链路。
+# 用法：作为 --script-file 传给 scripts/publish_job.py，例如
+#   publish_job.py create --script-file assets/collect_node_info.sh.tmpl \
+#       --name node_inspect --agent '<agent-label>' --view PERSONAL
+# 也可以直接拷到节点上 bash 执行（输出是纯文本）。
+#
+# 某条命令缺失或失败不影响其它段落输出，所以不用 set -e。
+set -uo pipefail
+
+section() { echo; echo "===== $1 ====="; }
+
+section "主机"
+echo "hostname : $(hostname)"
+echo "kernel   : $(uname -sr)"
+echo "uptime   : $(uptime -p 2>/dev/null || uptime)"
+
+section "lscpu"
+if command -v lscpu >/dev/null 2>&1; then
+    lscpu
+else
+    echo "(lscpu 不可用)"
+fi
+
+section "df -h"
+df -h 2>&1 || echo "(df 不可用)"
+
+section "磁盘设备（lsblk / fdisk -l）"
+if command -v lsblk >/dev/null 2>&1; then
+    lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT 2>&1
+else
+    echo "(lsblk 不可用)"
+fi
+if command -v fdisk >/dev/null 2>&1; then
+    echo "--- fdisk -l（仅前 40 行）---"
+    fdisk -l 2>/dev/null | head -40
+fi
+
+section "网卡"
+if command -v ip >/dev/null 2>&1; then
+    ip -br addr 2>&1
+else
+    ifconfig -a 2>&1 || echo "(ip/ifconfig 都不可用)"
+fi
+for nic in /sys/class/net/*; do
+    [ -e "$nic" ] || continue
+    name=$(basename "$nic")
+    [ "$name" = "lo" ] && continue
+    echo "--- $name ---"
+    if command -v ethtool >/dev/null 2>&1; then
+        ethtool "$name" 2>/dev/null | grep -E 'Speed:|Duplex:|Link detected:' \
+            || echo "  (无速率信息)"
+    else
+        echo "  (ethtool 不可用)"
+    fi
+done
+
+section "lsscsi -is"
+if command -v lsscsi >/dev/null 2>&1; then
+    lsscsi -is 2>&1
+else
+    echo "(lsscsi 不可用)"
+fi
+
+echo
+echo "collect done"

@@ -11,6 +11,7 @@ oGRAC 的 agent skill 集合。每个子目录一个 skill，入口固定为 `<s
 | [`ograc-develop-from-design/`](ograc-develop-from-design/SKILL.md) | 按设计文档与约束型 Prompt 开发 GBP/UB 代码 | shirley_zhengx |
 | [`ograc-review-pr/`](ograc-review-pr/SKILL.md) | GitCode PR 行级检视与评论 | shirley_zhengx |
 | [`ograc-review-docs/`](ograc-review-docs/SKILL.md) | 中文文档低级错误检视与修复 | luodongxu |
+| [`ograc-publish-jenkins-job/`](ograc-publish-jenkins-job/SKILL.md) | 把 bash 脚本发布为 Jenkins freestyle 作业（指定视图/节点/参数） | Miyano |
 
 ## 通用约定
 
