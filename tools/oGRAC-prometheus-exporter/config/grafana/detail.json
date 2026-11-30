@@ -1,0 +1,6953 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 42,
+      "panels": [],
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "refId": "A"
+        }
+      ],
+      "title": "概览",
+      "type": "row"
+    },
+    {
+      "aliasColors": {
+        "Total": "dark-red",
+        "Idle - Waiting for something to happen": "#052B51",
+        "guest": "#9AC48A",
+        "idle": "#052B51",
+        "iowait": "#EAB839",
+        "irq": "#BF1B00",
+        "nice": "#C15C17",
+        "sdb_每秒I/O操作%": "#d683ce",
+        "softirq": "#E24D42",
+        "steal": "#FCE2DE",
+        "system": "#508642",
+        "user": "#5195CE",
+        "磁盘花费在I/O操作占比": "#ba43a9"
+      },
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "decimals": 2,
+      "description": "",
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 1
+      },
+      "hiddenSeries": false,
+      "id": 78,
+      "legend": {
+        "alignAsTable": true,
+        "avg": true,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sort": "current",
+        "sortDesc": true,
+        "total": false,
+        "values": true
+      },
+      "lines": true,
+      "linewidth": 2,
+      "links": [],
+      "maxPerRow": 6,
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 5,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "$$hashKey": "object:407",
+          "alias": "/.*总使用率/",
+          "color": "#C4162A",
+          "fill": 0
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "avg(rate(node_cpu_seconds_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", mode=\"system\"}[2m])) *100",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "系统使用率 {{instance}}",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "avg(rate(node_cpu_seconds_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", mode=\"iowait\"}[2m])) *100",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "磁盘IO使用率 {{instance}}",
+          "refId": "D",
+          "step": 240
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "(1 - avg(rate(node_cpu_seconds_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", mode=\"idle\"}[2m])))*100",
+          "format": "time_series",
+          "hide": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "总使用率 {{instance}}",
+          "range": true,
+          "refId": "F",
+          "step": 240
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "系统CPU使用率",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "$$hashKey": "object:11294",
+          "decimals": 0,
+          "format": "percent",
+          "label": "",
+          "logBase": 1,
+          "show": true
+        },
+        {
+          "$$hashKey": "object:11295",
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "aliasColors": {
+        "使用率": "yellow",
+        "内存_Avaliable": "#6ED0E0",
+        "内存_Cached": "#EF843C",
+        "内存_Free": "#629E51",
+        "内存_Total": "#6d1f62",
+        "内存_Used": "#eab839",
+        "可用": "#9ac48a",
+        "总内存": "#bf1b00"
+      },
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "decimals": 2,
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 1
+      },
+      "height": "300",
+      "hiddenSeries": false,
+      "id": 106,
+      "legend": {
+        "alignAsTable": true,
+        "avg": false,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sort": "current",
+        "sortDesc": true,
+        "total": false,
+        "values": true
+      },
+      "lines": true,
+      "linewidth": 2,
+      "links": [],
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 5,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "$$hashKey": "object:2332",
+          "alias": "总内存",
+          "color": "#C4162A",
+          "fill": 0
+        },
+        {
+          "$$hashKey": "object:2333",
+          "alias": "使用率",
+          "color": "rgb(0, 209, 255)",
+          "lines": false,
+          "pointradius": 1,
+          "points": true,
+          "yaxis": 2
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "node_memory_MemTotal_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "总内存",
+          "refId": "A",
+          "step": 4
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "node_memory_MemTotal_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"} - node_memory_MemAvailable_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "hide": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "已用",
+          "range": true,
+          "refId": "B",
+          "step": 4
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "node_memory_MemAvailable_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "hide": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "可用",
+          "range": true,
+          "refId": "F",
+          "step": 4
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "node_memory_Buffers_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "hide": true,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "内存_Buffers",
+          "range": true,
+          "refId": "D",
+          "step": 4
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "node_memory_MemFree_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "hide": true,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "内存_Free",
+          "range": true,
+          "refId": "C",
+          "step": 4
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "node_memory_Cached_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "hide": true,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "内存_Cached",
+          "range": true,
+          "refId": "E",
+          "step": 4
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "node_memory_MemTotal_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}- (node_memory_Cached_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"} + node_memory_Buffers_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"} + node_memory_MemFree_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"})",
+          "format": "time_series",
+          "hide": true,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "内存_Used",
+          "range": true,
+          "refId": "G"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "(1 - (node_memory_MemAvailable_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}/ node_memory_MemTotal_bytes{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}))* 100",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "30m",
+          "intervalFactor": 10,
+          "legendFormat": "使用率",
+          "range": true,
+          "refId": "H"
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "内存信息",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "$$hashKey": "object:2356",
+          "format": "bytes",
+          "logBase": 1,
+          "min": "0",
+          "show": true
+        },
+        {
+          "$$hashKey": "object:2357",
+          "format": "percent",
+          "label": "内存使用率",
+          "logBase": 1,
+          "max": "100",
+          "min": "0",
+          "show": true
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 6
+      },
+      "id": 30,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "SESSION_ACTIVE_STATUS__ACTIVE_COUNT{instance=\"$instance\"} / SESSION_ACTIVE_STATUS__SUM_COUNT{instance=\"$instance\"}",
+          "format": "time_series",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{instance}}",
+          "refId": "A"
+        }
+      ],
+      "title": "活跃会话率",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 6
+      },
+      "id": 28,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "HIT_RATIO_STATS__SUM_RATIO{instance=\"$instance\"} / HIT_RATIO_STATS__SUM_COUNT{instance=\"$instance\"}",
+          "format": "time_series",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{hostname}}",
+          "refId": "A"
+        }
+      ],
+      "title": "缓存命中率",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 6
+      },
+      "id": 112,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "MEMORY_USAGE_STATS__USED{NAME=\"shared_buf\", instance=\"$instance\"} / MEMORY_USAGE_STATS__TOTAL{NAME=\"shared_buf\", instance=\"$instance\"}",
+          "format": "time_series",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{hostname}}",
+          "refId": "A"
+        }
+      ],
+      "title": "共享内存使用率",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "max": 1,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 6
+      },
+      "id": 113,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "MEMORY_USAGE_STATS__USED{NAME=\"sessions\", instance=\"$instance\"} / MEMORY_USAGE_STATS__TOTAL{NAME=\"sessions\", instance=\"$instance\"}",
+          "format": "time_series",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{hostname}}",
+          "refId": "A"
+        }
+      ],
+      "title": "会话内存使用率",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 10
+      },
+      "id": 115,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "SESSION_ACTIVE_STATUS__ACTIVE_COUNT{instance=\"$instance\"}",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "活跃会话数",
+          "refId": "A"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "SESSION_ACTIVE_STATUS__SUM_COUNT{instance=\"$instance\"}",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "总会话数",
+          "refId": "B"
+        }
+      ],
+      "title": "活跃会话数趋势",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "使用率"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 100
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "orange",
+                      "value": 80
+                    },
+                    {
+                      "color": "red",
+                      "value": 90
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "id": 116,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "使用率",
+            "desc": true
+          }
+        ]
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (MEMORY_USAGE_STATS__USED{instance=\"$instance\"})",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (MEMORY_USAGE_STATS__TOTAL{instance=\"$instance\"})",
+          "refId": "B",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (MEMORY_USAGE_STATS__USED{instance=\"$instance\"} / (MEMORY_USAGE_STATS__TOTAL{instance=\"$instance\"} > 0) * 100)",
+          "refId": "C",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "内存使用量（按模块）",
+      "type": "table",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true,
+              "hostname": true
+            },
+            "renameByName": {
+              "Value #A": "已用",
+              "Value #B": "总量",
+              "Value #C": "使用率"
+            },
+            "indexByName": {
+              "NAME": 0,
+              "已用": 1,
+              "总量": 2,
+              "使用率": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 24
+      },
+      "id": 48,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "当前值",
+            "desc": true
+          }
+        ]
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (SESSION_GLOBAL_STATUS__VALUE{instance=\"$instance\"})",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "全局会话统计",
+      "type": "table",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true,
+              "hostname": true
+            },
+            "renameByName": {
+              "Value #A": "当前值",
+              "Value": "当前值"
+            },
+            "indexByName": {
+              "NAME": 0,
+              "当前值": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "id": 102,
+      "panels": [],
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "refId": "A"
+        }
+      ],
+      "title": "Utility",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 33
+      },
+      "id": 68,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(CR_FILE_STATS__VALUE_counter_total{NAME=~\"cr gets|cr reads|dcs cr reads|dcs cr gets|dcs cr sends|dcs buffer gets|dcs buffer sends\", instance=\"$instance\"}[5m]) or (rate(CR_FILE_STATS__VALUE{NAME=~\"cr gets|cr reads|dcs cr reads|dcs cr gets|dcs cr sends|dcs buffer gets|dcs buffer sends\", instance=\"$instance\"}[5m]) unless on() rate(CR_FILE_STATS__VALUE_counter_total{NAME=~\"cr gets|cr reads|dcs cr reads|dcs cr gets|dcs cr sends|dcs buffer gets|dcs buffer sends\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}} /s",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "CR文件情况",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 40
+      },
+      "id": 67,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "sum by (TYPE) ((rate(CKPT_STATUS__FLUSH_PAGES_total{instance=\"$instance\"}[5m]) or rate(CKPT_STATUS__FLUSH_PAGES{instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{TYPE}} pages/s",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "检查点刷盘页面统计",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 48
+      },
+      "id": 50,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\".*redo.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\".*redo.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\".*redo.*\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}} /s",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "线程日志回放情况",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 55
+      },
+      "id": 118,
+      "panels": [],
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "refId": "A"
+        }
+      ],
+      "title": "SQL指标",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 56
+      },
+      "id": 119,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*parse.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*parse.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*parse.*\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "SQL 解析统计",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 56
+      },
+      "id": 120,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*(buffer|cache).*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*(buffer|cache).*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*(buffer|cache).*\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "Buffer/Cache 访问量",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 63
+      },
+      "id": 121,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SYS_EVENTS__TOTAL_WAITS_total{WAIT_CLASS=~\"(?i).*(concurrency|lock|cluster).*\", instance=\"$instance\"}[5m]) or rate(SYS_EVENTS__TOTAL_WAITS{WAIT_CLASS=~\"(?i).*(concurrency|lock|cluster).*\", instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{WAIT_CLASS}} {{EVENT}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "锁/并发等待事件速率",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "orange",
+                "value": 70
+              },
+              {
+                "color": "red",
+                "value": 85
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 12,
+        "y": 63
+      },
+      "id": 122,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto",
+        "text": {}
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "exemplar": true,
+          "expr": "100 * sum(CR_FILE_STATS__VALUE{NAME=\"cr pool used\", instance=\"$instance\"}) / clamp_min(sum(CR_FILE_STATS__VALUE{NAME=\"cr pool capacity\", instance=\"$instance\"}), 1)",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "CR 池使用率",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "CR 池使用率",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "bars",
+            "fillOpacity": 50,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 6,
+        "x": 18,
+        "y": 63
+      },
+      "id": 123,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*redo.*size.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*redo.*size.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*redo.*size.*\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "Redo 写入大小分布",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "right",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 70
+      },
+      "id": 52,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"commits\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"commits\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"commits\", instance=\"$instance\"}[5m])))) + sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"rollbacks\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"rollbacks\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"rollbacks\", instance=\"$instance\"}[5m]))))",
+          "format": "time_series",
+          "hide": true,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "TPS",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"commits\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"commits\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"commits\", instance=\"$instance\"}[5m]))))",
+          "hide": false,
+          "interval": "",
+          "legendFormat": "TPS-commit",
+          "refId": "B"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"rollbacks\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"rollbacks\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"rollbacks\", instance=\"$instance\"}[5m]))))",
+          "hide": false,
+          "interval": "",
+          "legendFormat": "TPS-rollback",
+          "refId": "C"
+        }
+      ],
+      "title": "TPS",
+      "type": "timeseries"
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "decimals": 2,
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 75
+      },
+      "hiddenSeries": false,
+      "id": 204,
+      "legend": {
+        "alignAsTable": true,
+        "avg": true,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sort": "current",
+        "sortDesc": true,
+        "total": false,
+        "values": true
+      },
+      "lines": true,
+      "linewidth": 2,
+      "links": [],
+      "maxPerRow": 6,
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 5,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"SELECT executions\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"SELECT executions\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"SELECT executions\", instance=\"$instance\"}[5m]))))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "QPS {{instance}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "QPS统计",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "decimals": 0,
+          "format": "short",
+          "label": "查询数",
+          "logBase": 1,
+          "min": "0",
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "decimals": 2,
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 83
+      },
+      "hiddenSeries": false,
+      "id": 110,
+      "legend": {
+        "alignAsTable": true,
+        "avg": true,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sort": "current",
+        "sortDesc": true,
+        "total": false,
+        "values": true
+      },
+      "lines": true,
+      "linewidth": 2,
+      "links": [],
+      "maxPerRow": 6,
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 5,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "DATA_FILE_STATS__ALLOC_SIZE{instance=\"$instance\"}",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "分配大小 {{instance}}",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "DATA_FILE_STATS__BYTES{instance=\"$instance\"}",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "使用字节 {{instance}}",
+          "refId": "B",
+          "step": 20
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "数据文件统计",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "decimals": 0,
+          "format": "bytes",
+          "label": "字节数",
+          "logBase": 1,
+          "min": "0",
+          "show": true
+        },
+        {
+          "format": "bytes",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "decimals": 2,
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 83
+      },
+      "hiddenSeries": false,
+      "id": 111,
+      "legend": {
+        "alignAsTable": true,
+        "avg": true,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": false,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sort": "current",
+        "sortDesc": true,
+        "total": false,
+        "values": true
+      },
+      "lines": true,
+      "linewidth": 2,
+      "links": [],
+      "maxPerRow": 6,
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 5,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "topk(10, DB_TABLE_STATS__BYTES{instance=\"$instance\"})",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "{{TABLE_NAME}} 字节数",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "数据库表统计（Top 10）",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "decimals": 0,
+          "format": "bytes",
+          "label": "字节数",
+          "logBase": 1,
+          "min": "0",
+          "show": true
+        },
+        {
+          "format": "bytes",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 90
+      },
+      "id": 124,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*((execute|exec).*time|.*elapsed.*)\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*((execute|exec).*time|.*elapsed.*)\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*((execute|exec).*time|.*elapsed.*)\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "SQL 执行耗时趋势",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 90
+      },
+      "id": 125,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "topk(10, SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*(select|insert|update|delete|parse|execute|exec|commit|rollback).*\", instance=\"$instance\"})",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "SQL 数量分布",
+      "type": "bargauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 97
+      },
+      "id": 126,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "count(SLOW_SQL__ELAPSED_TIME{instance=\"$instance\"}) or vector(0)",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "慢 SQL 数量",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "慢 SQL 数量趋势",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 104
+      },
+      "id": 200,
+      "panels": [],
+      "title": "网络信息",
+      "type": "row"
+    },
+    {
+      "aliasColors": {},
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "decimals": 2,
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 105
+      },
+      "hiddenSeries": false,
+      "id": 202,
+      "legend": {
+        "alignAsTable": true,
+        "avg": true,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": true,
+        "min": true,
+        "rightSide": true,
+        "show": true,
+        "sort": "current",
+        "sortDesc": true,
+        "total": false,
+        "values": true
+      },
+      "lines": true,
+      "linewidth": 1,
+      "links": [],
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 2,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "alias": "/.*_out上传$/",
+          "transform": "negative-Y"
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "exemplar": true,
+          "expr": "rate(node_network_receive_bytes_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~'tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*'}[2m])*8",
+          "format": "time_series",
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "{{device}}_in下载",
+          "refId": "A",
+          "step": 4
+        },
+        {
+          "exemplar": true,
+          "expr": "rate(node_network_transmit_bytes_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~'tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*'}[2m])*8",
+          "format": "time_series",
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "{{device}}_out上传",
+          "refId": "B",
+          "step": 4
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "每秒网络带宽使用",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "bps",
+          "label": "上传（-）/下载（+）",
+          "logBase": 1,
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "aliasColors": {
+        "CurrEstab": "#508642",
+        "TCP": "#6ED0E0",
+        "TCP_alloc": "blue",
+        "TCP_tw": "#EAB839"
+      },
+      "bars": false,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "decimals": 2,
+      "description": "CurrEstab - 当前状态为 ESTABLISHED 或 CLOSE-WAIT 的 TCP 连接数\nTCP_tw - 等待关闭的TCP连接数\nTCP_alloc - 已分配的TCP套接字数量\nUDP_inuse - 正在使用的 UDP 套接字数量\nTcp_RetransSegs - TCP 重传报文数\nTcp_InSegs - TCP 接收的报文数\nTcp_OutSegs - TCP 发送的报文数",
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 0,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 105
+      },
+      "hiddenSeries": false,
+      "id": 201,
+      "legend": {
+        "alignAsTable": true,
+        "avg": false,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": true,
+        "min": false,
+        "rightSide": true,
+        "show": true,
+        "sort": "current",
+        "sortDesc": true,
+        "total": false,
+        "values": true
+      },
+      "lines": true,
+      "linewidth": 1,
+      "links": [],
+      "nullPointMode": "null",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 5,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "alias": "/.*Sockets_used/",
+          "color": "#E02F44",
+          "lines": false,
+          "pointradius": 1,
+          "points": true,
+          "yaxis": 2
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "exemplar": true,
+          "expr": "node_netstat_Tcp_CurrEstab{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "CurrEstab",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "exemplar": true,
+          "expr": "node_sockstat_TCP_tw{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "TCP_tw",
+          "refId": "B"
+        },
+        {
+          "exemplar": true,
+          "expr": "node_sockstat_TCP_alloc{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "TCP_alloc",
+          "refId": "C"
+        },
+        {
+          "exemplar": true,
+          "expr": "node_sockstat_UDP_inuse{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}",
+          "format": "time_series",
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "UDP_inuse",
+          "refId": "D"
+        },
+        {
+          "exemplar": true,
+          "expr": "rate(node_netstat_Tcp_RetransSegs{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}[2m])",
+          "format": "time_series",
+          "hide": false,
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "Tcp_RetransSegs",
+          "refId": "E"
+        },
+        {
+          "exemplar": true,
+          "expr": "rate(node_netstat_Tcp_InSegs{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}[2m])",
+          "format": "time_series",
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "Tcp_InSegs",
+          "refId": "F"
+        },
+        {
+          "exemplar": true,
+          "expr": "rate(node_netstat_Tcp_OutSegs{job=\"node_exporter\", host_id=~\"${host_id:regex}\"}[2m])",
+          "format": "time_series",
+          "interval": "",
+          "intervalFactor": 1,
+          "legendFormat": "Tcp_OutSegs",
+          "refId": "G"
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "网络Socket连接信息",
+      "tooltip": {
+        "shared": true,
+        "sort": 2,
+        "value_type": "individual"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": true
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "aliasColors": {},
+      "bars": true,
+      "dashLength": 10,
+      "dashes": false,
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "links": []
+        },
+        "overrides": []
+      },
+      "fill": 1,
+      "fillGradient": 0,
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 112
+      },
+      "hiddenSeries": false,
+      "id": 203,
+      "legend": {
+        "alignAsTable": true,
+        "avg": true,
+        "current": true,
+        "hideEmpty": true,
+        "hideZero": true,
+        "max": true,
+        "min": false,
+        "show": false,
+        "sort": "current",
+        "sortDesc": true,
+        "total": true,
+        "values": true
+      },
+      "lines": false,
+      "linewidth": 2,
+      "links": [],
+      "nullPointMode": "null as zero",
+      "options": {
+        "alertThreshold": true
+      },
+      "percentage": false,
+      "pluginVersion": "10.2.3",
+      "pointradius": 1,
+      "points": false,
+      "renderer": "flot",
+      "seriesOverrides": [
+        {
+          "alias": "/.*_out上传$/",
+          "transform": "negative-Y"
+        }
+      ],
+      "spaceLength": 10,
+      "stack": false,
+      "steppedLine": false,
+      "targets": [
+        {
+          "exemplar": true,
+          "expr": "increase(node_network_receive_bytes_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~'tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*'}[60m])",
+          "format": "time_series",
+          "interval": "60m",
+          "intervalFactor": 1,
+          "legendFormat": "{{device}}_in下载",
+          "refId": "A",
+          "step": 600
+        },
+        {
+          "exemplar": true,
+          "expr": "increase(node_network_transmit_bytes_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~'tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*'}[60m])",
+          "format": "time_series",
+          "interval": "60m",
+          "intervalFactor": 1,
+          "legendFormat": "{{device}}_out上传",
+          "refId": "B",
+          "step": 600
+        }
+      ],
+      "thresholds": [],
+      "timeRegions": [],
+      "title": "每小时网络流量",
+      "tooltip": {
+        "msResolution": false,
+        "shared": true,
+        "sort": 0,
+        "value_type": "cumulative"
+      },
+      "type": "graph",
+      "xaxis": {
+        "mode": "time",
+        "show": true,
+        "values": []
+      },
+      "yaxes": [
+        {
+          "format": "bytes",
+          "label": "上传（-）/下载（+）",
+          "logBase": 1,
+          "show": true
+        },
+        {
+          "format": "short",
+          "logBase": 1,
+          "show": false
+        }
+      ],
+      "yaxis": {
+        "align": false
+      }
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 120
+      },
+      "id": 127,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "sum"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "rate(node_network_receive_errs_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~\"tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*\"}[5m])",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "接收错误 {{instance}} {{device}}",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "rate(node_network_transmit_errs_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~\"tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*\"}[5m])",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "发送错误 {{instance}} {{device}}",
+          "refId": "B",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "rate(node_network_receive_drop_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~\"tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*\"}[5m])",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "接收丢包 {{instance}} {{device}}",
+          "refId": "C",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "rate(node_network_transmit_drop_total{job=\"node_exporter\", host_id=~\"${host_id:regex}\", device!~\"tap.*|veth.*|br.*|docker.*|virbr.*|lo.*|cni.*\"}[5m])",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "发送丢包 {{instance}} {{device}}",
+          "refId": "D",
+          "step": 20
+        }
+      ],
+      "title": "网络错误与丢包",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 127
+      },
+      "id": 300,
+      "panels": [],
+      "title": "用户与安全",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 128
+      },
+      "id": 301,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "USERS__FAILED_LOGINS{instance=\"$instance\"}",
+          "format": "table",
+          "instant": true,
+          "interval": "",
+          "legendFormat": "{{USERNAME}}",
+          "refId": "A"
+        }
+      ],
+      "title": "用户登录信息",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "instance": true,
+              "job": true
+            },
+            "indexByName": {
+              "USERNAME": 0,
+              "USER_ID": 1,
+              "Value": 2
+            },
+            "renameByName": {
+              "USERNAME": "用户名",
+              "USER_ID": "用户ID",
+              "Value": "错误登录次数"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "desc": true,
+                "field": "错误登录次数"
+              }
+            ]
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 136
+      },
+      "id": 302,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "SESSION_GLOBAL_STATUS__VALUE{NAME=\"user logons current\", instance=\"$instance\"}",
+          "format": "time_series",
+          "instant": false,
+          "interval": "",
+          "legendFormat": "当前登录数",
+          "refId": "A"
+        }
+      ],
+      "title": "当前登录会话数",
+      "type": "stat"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 16,
+        "x": 8,
+        "y": 136
+      },
+      "id": 303,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"user logons cumulation\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"user logons cumulation\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"user logons cumulation\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "每秒登录次数",
+          "refId": "A"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"user calls\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"user calls\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"user calls\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "每秒用户调用",
+          "refId": "B"
+        }
+      ],
+      "title": "用户登录/调用趋势",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 144
+      },
+      "id": 400,
+      "panels": [],
+      "title": "DSS / DLS / DCS 分布式统计",
+      "type": "row"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 145
+      },
+      "id": 410,
+      "panels": [],
+      "title": "DCS（分布式缓存服务）统计",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 146
+      },
+      "id": 411,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr reads\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"dcs cr reads\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr reads\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "dcs cr reads",
+          "refId": "A"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs buffer gets\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"dcs buffer gets\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs buffer gets\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "dcs buffer gets",
+          "refId": "B"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs buffer sends\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"dcs buffer sends\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs buffer sends\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "dcs buffer sends",
+          "refId": "C"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr gets\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"dcs cr gets\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr gets\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "dcs cr gets",
+          "refId": "D"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr sends\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"dcs cr sends\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr sends\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "dcs cr sends",
+          "refId": "E"
+        }
+      ],
+      "title": "DCS 操作速率",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 154
+      },
+      "id": 413,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(CR_FILE_STATS__VALUE_counter_total{NAME=~\"dcs.*\", instance=\"$instance\"} or (CR_FILE_STATS__VALUE{NAME=~\"dcs.*\", instance=\"$instance\"} unless on() CR_FILE_STATS__VALUE_counter_total{NAME=~\"dcs.*\", instance=\"$instance\"}))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "DCS 累计值",
+      "type": "bargauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 161
+      },
+      "id": 412,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"cr gets\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"cr gets\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"cr gets\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "本地 cr gets",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr gets\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"dcs cr gets\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr gets\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "DCS cr gets",
+          "refId": "B"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"cr reads\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"cr reads\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"cr reads\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "本地 cr reads",
+          "refId": "C"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr reads\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"dcs cr reads\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"dcs cr reads\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "DCS cr reads",
+          "refId": "D"
+        }
+      ],
+      "title": "DCS 与本地 CR 对比",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 169
+      },
+      "id": 430,
+      "panels": [],
+      "title": "DLS（分布式锁服务）统计",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 170
+      },
+      "id": 433,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SYS_EVENTS__TOTAL_WAITS_total{WAIT_CLASS=~\"(?i).*lock.*\", instance=\"$instance\"}[5m]) or rate(SYS_EVENTS__TOTAL_WAITS{WAIT_CLASS=~\"(?i).*lock.*\", instance=\"$instance\"}[5m])) or (rate(SYS_EVENTS__TOTAL_WAITS_total{EVENT=~\"(?i).*lock.*\", instance=\"$instance\"}[5m]) or rate(SYS_EVENTS__TOTAL_WAITS{EVENT=~\"(?i).*lock.*\", instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{EVENT}} 等待次数",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SYS_EVENTS__TIME_WAITED_total{WAIT_CLASS=~\"(?i).*lock.*\", instance=\"$instance\"}[5m]) or rate(SYS_EVENTS__TIME_WAITED{WAIT_CLASS=~\"(?i).*lock.*\", instance=\"$instance\"}[5m])) or (rate(SYS_EVENTS__TIME_WAITED_total{EVENT=~\"(?i).*lock.*\", instance=\"$instance\"}[5m]) or rate(SYS_EVENTS__TIME_WAITED{EVENT=~\"(?i).*lock.*\", instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{EVENT}} 等待时间",
+          "refId": "B",
+          "step": 20
+        }
+      ],
+      "title": "DLS 锁等待事件",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 178
+      },
+      "id": 440,
+      "panels": [],
+      "title": "DSS（分布式存储服务）IO 统计",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 179
+      },
+      "id": 444,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "Pread 同步元数据等待",
+          "refId": "A"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "Pwrite 同步元数据等待",
+          "refId": "B"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(DSS_TIME_STATS__LOCK_VG_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LOCK_VG_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "Volume Group 锁等待",
+          "refId": "C"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "Latch 上下文等待",
+          "refId": "D"
+        }
+      ],
+      "title": "DSS 元数据同步与锁等待",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 186
+      },
+      "id": 441,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(DSS_TIME_STATS__PREAD_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pread",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pwrite",
+          "refId": "B"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__FOPEN_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__FOPEN_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "fopen",
+          "refId": "C"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__STAT_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__STAT_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "stat",
+          "refId": "D"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "lock vg",
+          "refId": "E"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "latch context",
+          "refId": "F"
+        }
+      ],
+      "title": "DSS IO 等待次数",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "µs"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 194
+      },
+      "id": 442,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(DSS_TIME_STATS__PREAD_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pread 等待时间",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__PWRITE_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pwrite 等待时间",
+          "refId": "B"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pread 磁盘等待时间",
+          "refId": "C"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__PWRITE_DISK_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_DISK_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pwrite 磁盘等待时间",
+          "refId": "D"
+        }
+      ],
+      "title": "DSS IO 等待时间",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "µs"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 202
+      },
+      "id": 443,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(DSS_TIME_STATS__PREAD_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_TIME{instance=\"$instance\"}[5m])) / (rate(DSS_TIME_STATS__PREAD_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pread 平均延迟",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__PWRITE_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_TIME{instance=\"$instance\"}[5m])) / (rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pwrite 平均延迟",
+          "refId": "B"
+        },
+        {
+          "expr": "(rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME{instance=\"$instance\"}[5m])) / (rate(DSS_TIME_STATS__PREAD_DISK_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_DISK_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "pread 磁盘平均延迟",
+          "refId": "C"
+        }
+      ],
+      "title": "DSS IO 平均延迟",
+      "type": "timeseries"
+    },
+    {
+      "id": 950,
+      "title": "DRC（分布式资源控制）统计",
+      "type": "row",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 0,
+        "y": 210,
+        "w": 24,
+        "h": 1
+      },
+      "collapsed": false,
+      "panels": []
+    },
+    {
+      "id": 951,
+      "title": "DRC 资源数量",
+      "type": "bargauge",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 0,
+        "y": 211,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "DRC_INFO_STATS__COUNT{instance=\"$instance\"}",
+          "legendFormat": "{{DRC_INFO_NAME}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 952,
+      "title": "DRC 资源使用率",
+      "type": "gauge",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 12,
+        "y": 211,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "100 * DRC_RES_RATIO__USED{instance=\"$instance\"} / (DRC_RES_RATIO__TOTAL{instance=\"$instance\"} > 0)",
+          "legendFormat": "{{DRC_RESOURCE}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 953,
+      "title": "DRC 资源使用率趋势",
+      "type": "timeseries",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 0,
+        "y": 219,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "100 * DRC_RES_RATIO__USED{instance=\"$instance\"} / (DRC_RES_RATIO__TOTAL{instance=\"$instance\"} > 0)",
+          "legendFormat": "{{DRC_RESOURCE}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 954,
+      "title": "DRC 锁转换队列长度",
+      "type": "timeseries",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 12,
+        "y": 219,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "DRC_BUF_SUMMARY__MAX_QUEUE_LEN{instance=\"$instance\"}",
+          "legendFormat": "最长队列",
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": "prometheus-ograc",
+          "expr": "DRC_BUF_SUMMARY__AVG_QUEUE_LEN{instance=\"$instance\"}",
+          "legendFormat": "平均队列",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "id": 955,
+      "title": "DRC 资源数量明细",
+      "type": "table",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 0,
+        "y": 227,
+        "w": 12,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "1 * DRC_INFO_STATS__COUNT{instance=\"$instance\"}",
+          "range": false,
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "exporter_target_id": true,
+              "instance": true,
+              "job": true
+            },
+            "renameByName": {
+              "Value #A": "资源数量",
+              "Value": "资源数量"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 956,
+      "title": "DRC 本地锁资源明细（按类型）",
+      "type": "table",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 12,
+        "y": 227,
+        "w": 12,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "1 * DRC_LOCAL_LOCK_INFO__COUNT{instance=\"$instance\"}",
+          "range": false,
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "B",
+          "datasource": "prometheus-ograc",
+          "expr": "1 * DRC_LOCAL_LOCK_INFO__IS_LOCKED{instance=\"$instance\"}",
+          "range": false,
+          "format": "table",
+          "instant": true
+        },
+        {
+          "refId": "C",
+          "datasource": "prometheus-ograc",
+          "expr": "1 * DRC_LOCAL_LOCK_INFO__LOCK_MODE{instance=\"$instance\"}",
+          "range": false,
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "exporter_target_id": true,
+              "instance": true,
+              "job": true
+            },
+            "renameByName": {
+              "Value #A": "COUNT",
+              "Value": "COUNT",
+              "Value #B": "IS_LOCKED",
+              "Value #C": "LOCK_MODE"
+            }
+          }
+        }
+      ],
+      "options": {
+        "showHeader": true
+      }
+    },
+    {
+      "id": 957,
+      "title": "DRC 全局锁 / 本地锁 / 锁项资源数对比",
+      "type": "bargauge",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 0,
+        "y": 237,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "DRC_RES_RATIO__USED{instance=\"$instance\", DRC_RESOURCE=~\"GLOBAL_LOCK|LOCAL_LOCK|LOCK_ITEM\"}",
+          "legendFormat": "{{DRC_RESOURCE}}",
+          "range": false,
+          "instant": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "values": false
+        },
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "id": 958,
+      "title": "DRC 本地锁数量趋势",
+      "type": "timeseries",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 12,
+        "y": 237,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "sum by (DRID_TYPE) (DRC_LOCAL_LOCK_INFO__COUNT{instance=\"$instance\"})",
+          "legendFormat": "{{DRID_TYPE}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      }
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 255
+      },
+      "id": 500,
+      "panels": [],
+      "title": "页面冲突与等待",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 256
+      },
+      "id": 501,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(WAIT_STATS__COUNT_total{instance=\"$instance\"} or WAIT_STATS__COUNT{instance=\"$instance\"})",
+          "format": "time_series",
+          "legendFormat": "{{CLASS}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Buffer Wait（按页面类型）",
+      "type": "bargauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 256
+      },
+      "id": 502,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(WAIT_STATS__COUNT_total{instance=\"$instance\"}[5m]) or rate(WAIT_STATS__COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "{{CLASS}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Buffer Wait 等待时间趋势",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 263
+      },
+      "id": 503,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(LATCH_STATS__GETS_total{instance=\"$instance\"}[5m]) or rate(LATCH_STATS__GETS{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}} gets/s",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(LATCH_STATS__MISSES_total{instance=\"$instance\"}[5m]) or rate(LATCH_STATS__MISSES{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}} misses/s",
+          "refId": "B",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(LATCH_STATS__SPIN_GETS_total{instance=\"$instance\"}[5m]) or rate(LATCH_STATS__SPIN_GETS{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}} spin_gets/s",
+          "refId": "C",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(LATCH_STATS__WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(LATCH_STATS__WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{NAME}} wait_time/s",
+          "refId": "D",
+          "step": 20
+        }
+      ],
+      "title": "Latch 统计信息",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red"
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "green",
+                "value": 95
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 263
+      },
+      "id": 504,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "editorMode": "code",
+          "expr": "(1 - (LATCH_STATS__MISSES_total{instance=\"$instance\"} or LATCH_STATS__MISSES{instance=\"$instance\"}) / clamp_min((LATCH_STATS__GETS_total{instance=\"$instance\"} or LATCH_STATS__GETS{instance=\"$instance\"}), 1)) * 100",
+          "format": "time_series",
+          "legendFormat": "{{NAME}} 命中率",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Latch 命中率",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 271
+      },
+      "id": 505,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "topk(10, (SYS_EVENTS__TIME_WAITED_total{instance=\"$instance\"} or SYS_EVENTS__TIME_WAITED{instance=\"$instance\"}))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{EVENT}}",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "Top 10 等待事件",
+      "type": "bargauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 279
+      },
+      "id": 506,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "topk(10, (rate(SYS_EVENTS__TIME_WAITED_total{instance=\"$instance\"}[5m]) or rate(SYS_EVENTS__TIME_WAITED{instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "{{EVENT}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Top 10 等待事件趋势",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 287
+      },
+      "id": 507,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__CNUM_PINNED{instance=\"$instance\"})",
+          "format": "time_series",
+          "legendFormat": "常驻页",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__CNUM_WRITE{instance=\"$instance\"})",
+          "format": "time_series",
+          "legendFormat": "脏页",
+          "refId": "B"
+        },
+        {
+          "expr": "sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__CNUM_FREE{instance=\"$instance\"})",
+          "format": "time_series",
+          "legendFormat": "空闲页",
+          "refId": "C"
+        },
+        {
+          "expr": "sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__CNUM_REPL{instance=\"$instance\"})",
+          "format": "time_series",
+          "legendFormat": "可替换页",
+          "refId": "D"
+        }
+      ],
+      "title": "Buffer Pool 压力",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "orange",
+                "value": 50
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 295
+      },
+      "id": 508,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__CNUM_WRITE{instance=\"$instance\"}) / sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__SET_MSIZE{instance=\"$instance\"}) * 100",
+          "format": "time_series",
+          "legendFormat": "脏页率",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__CNUM_FREE{instance=\"$instance\"}) / sum by (instance, hostname, NAME) (BUFFER_POOL_STATS__SET_MSIZE{instance=\"$instance\"}) * 100",
+          "format": "time_series",
+          "legendFormat": "空闲页率",
+          "refId": "B"
+        }
+      ],
+      "title": "Buffer Pool 脏页/空闲页比率",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 295
+      },
+      "id": 509,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "BUFFER_PAGE_STATS__CNUM_TOTAL{instance=\"$instance\"}",
+          "format": "time_series",
+          "legendFormat": "{{TYPE}} total",
+          "refId": "A"
+        },
+        {
+          "expr": "BUFFER_PAGE_STATS__CNUM_DIRTY{instance=\"$instance\"}",
+          "format": "time_series",
+          "legendFormat": "{{TYPE}} dirty",
+          "refId": "B"
+        }
+      ],
+      "title": "Buffer Pool 页面类型分布",
+      "type": "bargauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 302
+      },
+      "id": 510,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"DBWR disk writes\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"DBWR disk writes\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"DBWR disk writes\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "DBWR disk writes",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"DBWR double writes\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"DBWR double writes\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"DBWR double writes\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "DBWR double writes",
+          "refId": "B"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"DBWR disk write time\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"DBWR disk write time\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"DBWR disk write time\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "DBWR disk write time",
+          "refId": "C"
+        }
+      ],
+      "title": "DBWR 刷盘统计",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 309
+      },
+      "id": 600,
+      "panels": [],
+      "title": "Undo 与 Redo 统计",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 310
+      },
+      "id": 601,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo writes\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "redo writes",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write size\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo write size\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write size\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "redo write size",
+          "refId": "B"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo space requests\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo space requests\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo space requests\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "redo space requests",
+          "refId": "C"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo log switch count\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo log switch count\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo log switch count\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "redo log switch count",
+          "refId": "D"
+        }
+      ],
+      "title": "Redo 写入速率",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 310
+      },
+      "id": 602,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo write time\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "redo 写入总耗时",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo write time\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m]))) / (rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo writes\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "平均每次写入耗时",
+          "refId": "B"
+        }
+      ],
+      "title": "Redo 写入耗时",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 318
+      },
+      "id": 603,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"undo disk reads\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"undo disk reads\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"undo disk reads\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "undo disk reads",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"undo buffer reads\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"undo buffer reads\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"undo buffer reads\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "undo buffer reads",
+          "refId": "B"
+        },
+        {
+          "expr": "SESSION_GLOBAL_STATUS__VALUE{NAME=\"undo free pages\", instance=\"$instance\"}",
+          "format": "time_series",
+          "legendFormat": "undo free pages",
+          "refId": "C"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"undo shrink times\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"undo shrink times\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"undo shrink times\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "undo shrink times",
+          "refId": "D"
+        }
+      ],
+      "title": "Undo 统计",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 318
+      },
+      "id": 604,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"pcr construct count\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"pcr construct count\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"pcr construct count\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "PCR 构造次数",
+          "refId": "A"
+        },
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"bcr construct count\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"bcr construct count\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"bcr construct count\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "BCR 构造次数",
+          "refId": "B"
+        }
+      ],
+      "title": "PCR/BCR 构造统计",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 326
+      },
+      "id": 605,
+      "options": {
+        "displayMode": "gradient",
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "LOG_FILE_STATS__BYTES{instance=\"$instance\"}",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "{{FILE_NAME}}",
+          "refId": "A"
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "DATA_FILE_STATS__BYTES{instance=\"$instance\"}",
+          "format": "time_series",
+          "interval": "",
+          "legendFormat": "数据文件 {{FILE_NAME}}",
+          "refId": "B"
+        }
+      ],
+      "title": "数据文件/Redo/Undo 大小与使用量",
+      "type": "bargauge"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 333
+      },
+      "id": 700,
+      "panels": [],
+      "title": "排序与临时表空间",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 16,
+        "x": 0,
+        "y": 334
+      },
+      "id": 701,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "sorts",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "sort on disk",
+          "refId": "B",
+          "step": 20
+        }
+      ],
+      "title": "排序统计",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "orange",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 8,
+        "x": 16,
+        "y": 334
+      },
+      "id": 702,
+      "options": {
+        "minVizHeight": 200,
+        "minVizWidth": 200,
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "sizing": "auto"
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "((sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m])))) or vector(0)) / clamp_min((sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m])))) or vector(0)), 1)) * 100",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "磁盘排序占比",
+          "refId": "A",
+          "step": 20
+        }
+      ],
+      "title": "磁盘排序占比",
+      "type": "gauge"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 341
+      },
+      "id": 703,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"temporary tablespace allocates\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"temporary tablespace allocates\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"temporary tablespace allocates\", instance=\"$instance\"}[5m])))",
+          "format": "time_series",
+          "legendFormat": "temporary tablespace allocates",
+          "refId": "A"
+        }
+      ],
+      "title": "临时表空间分配",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 348
+      },
+      "id": 800,
+      "panels": [],
+      "title": "CKPT 检查点详细统计",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 349
+      },
+      "id": 801,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(rate(CKPT_STATUS__FLUSH_PAGES_total{instance=\"$instance\"}[5m]) or rate(CKPT_STATUS__FLUSH_PAGES{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "legendFormat": "{{TYPE}}",
+          "refId": "A"
+        }
+      ],
+      "title": "检查点刷盘速率（按类型）",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 349
+      },
+      "id": 802,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(CKPT_STATUS__RUN_TIME_total{instance=\"$instance\"} or CKPT_STATUS__RUN_TIME{instance=\"$instance\"})",
+          "format": "time_series",
+          "legendFormat": "{{TYPE}} run time",
+          "refId": "A"
+        }
+      ],
+      "title": "检查点运行时间",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 357
+      },
+      "id": 803,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "(CKPT_STATUS__WAIT_COUNT_total{instance=\"$instance\"} or CKPT_STATUS__WAIT_COUNT{instance=\"$instance\"})",
+          "format": "time_series",
+          "legendFormat": "{{TYPE}}",
+          "refId": "A"
+        }
+      ],
+      "title": "检查点等待次数",
+      "type": "timeseries"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "fixedColor": "green",
+            "mode": "fixed"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 357
+      },
+      "id": 804,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "expr": "SESSION_GLOBAL_STATUS__VALUE{NAME=\"CKPT avg merge io\", instance=\"$instance\"}",
+          "format": "time_series",
+          "legendFormat": "平均合并 IO",
+          "refId": "A"
+        },
+        {
+          "expr": "SESSION_GLOBAL_STATUS__VALUE{NAME=\"CKPT last merge io\", instance=\"$instance\"}",
+          "format": "time_series",
+          "legendFormat": "上次合并 IO",
+          "refId": "B"
+        }
+      ],
+      "title": "CKPT IO 合并统计",
+      "type": "stat"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 365
+      },
+      "id": 805,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(CKPT_STATUS__TASK_COUNT_total{instance=\"$instance\"} or CKPT_STATUS__TASK_COUNT{instance=\"$instance\"})",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{TYPE}} task_count",
+          "refId": "A",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(CKPT_STATUS__CLEAN_EDP_total{instance=\"$instance\"} or CKPT_STATUS__CLEAN_EDP{instance=\"$instance\"})",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{TYPE}} clean_edp",
+          "refId": "B",
+          "step": 20
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "exemplar": true,
+          "expr": "(rate(CKPT_STATUS__WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(CKPT_STATUS__WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "format": "time_series",
+          "hide": false,
+          "instant": false,
+          "interval": "",
+          "legendFormat": "{{TYPE}} wait_count/s",
+          "refId": "C",
+          "step": 20
+        }
+      ],
+      "title": "检查点队列状态",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 373
+      },
+      "id": 900,
+      "panels": [],
+      "title": "慢 SQL 与 Top SQL",
+      "type": "row"
+    },
+    {
+      "datasource": "prometheus-ograc",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 374
+      },
+      "id": 901,
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "执行时间(μs)",
+            "desc": true
+          }
+        ]
+      },
+      "pluginVersion": "10.2.3",
+      "targets": [
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (SLOW_SQL__ELAPSED_TIME{instance=\"$instance\"})",
+          "refId": "A",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (SLOW_SQL__DISK_READ_COUNT{instance=\"$instance\"})",
+          "refId": "B",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (SLOW_SQL__BUFFER_GET_COUNT{instance=\"$instance\"})",
+          "refId": "C",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (SLOW_SQL__CR_GET_COUNT{instance=\"$instance\"})",
+          "refId": "D",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (SLOW_SQL__PROCESSED_ROWS{instance=\"$instance\"})",
+          "refId": "E",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "title": "慢 SQL (Top 10)",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true,
+              "instance": true,
+              "hostname": true
+            },
+            "renameByName": {
+              "Value #A": "执行时间(μs)",
+              "Value #B": "磁盘读次数",
+              "Value #C": "Buffer Gets",
+              "Value #D": "CR Gets",
+              "Value #E": "处理行数"
+            },
+            "indexByName": {
+              "SQL_ID": 0,
+              "SQL_TEXT": 1,
+              "执行时间(μs)": 2,
+              "磁盘读次数": 3,
+              "Buffer Gets": 4,
+              "CR Gets": 5,
+              "处理行数": 6
+            }
+          }
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 406
+      },
+      "id": 905,
+      "panels": [],
+      "title": "采集健康",
+      "type": "row"
+    },
+    {
+      "id": 906,
+      "title": "Prometheus 抓取状态",
+      "type": "stat",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 0,
+        "y": 407,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "up{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"}",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "抓取失败",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "抓取正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "noValue": "无数据",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 907,
+      "title": "数据库探活",
+      "type": "stat",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 12,
+        "y": 407,
+        "w": 12,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "ograc_db_up{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} and on(job,instance) up{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} == 1",
+          "format": "time_series",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "失败 / 尚未探活",
+                  "color": "red",
+                  "index": 0
+                },
+                "1": {
+                  "text": "连接正常",
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "noValue": "无数据",
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value_and_name"
+      }
+    },
+    {
+      "id": 908,
+      "title": "SQL 采集明细",
+      "type": "table",
+      "datasource": "prometheus-ograc",
+      "gridPos": {
+        "x": 0,
+        "y": 412,
+        "w": 24,
+        "h": 15
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (ograc_query_success{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} and on(job,instance) up{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} == 1)",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "B",
+          "datasource": "prometheus-ograc",
+          "expr": "1 * ((ograc_query_last_success_timestamp_seconds{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} and on(job,instance) up{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} == 1) * 1000)",
+          "format": "table",
+          "instant": true,
+          "range": false
+        },
+        {
+          "refId": "C",
+          "datasource": "prometheus-ograc",
+          "expr": "1 * (ograc_query_duration_seconds{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} and on(job,instance) up{job=~\"ograc|ograc_exporter\",instance=~\"${instance:regex}\"} == 1)",
+          "format": "table",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "job": true
+            },
+            "indexByName": {
+              "instance": 0,
+              "query": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4
+            },
+            "renameByName": {
+              "Value #A": "最近采集结果",
+              "Value #B": "最后成功时间",
+              "Value #C": "最近耗时"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "无数据"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "最近采集结果"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "失败 / 尚未采集",
+                        "color": "red",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "成功",
+                        "color": "green",
+                        "index": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "最后成功时间"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "从未成功",
+                        "index": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "最近耗时"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "最近采集结果",
+            "desc": false
+          }
+        ]
+      }
+    }
+  ],
+  "refresh": "",
+  "schemaVersion": 39,
+  "tags": [
+    "jdbc_exporter",
+    "oGRAC"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": "prometheus-ograc",
+        "definition": "label_values(up{job=~\"ograc|ograc_exporter\"}, instance)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "实例",
+        "multi": false,
+        "name": "instance",
+        "options": [],
+        "query": {
+          "query": "label_values(up{job=~\"ograc|ograc_exporter\"}, instance)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {},
+        "datasource": "prometheus-ograc",
+        "definition": "label_values(up{job=~\"ograc|ograc_exporter\", instance=\"$instance\"}, host_id)",
+        "hide": 2,
+        "includeAll": false,
+        "label": "主机",
+        "multi": true,
+        "name": "host_id",
+        "options": [],
+        "query": {
+          "query": "label_values(up{job=~\"ograc|ograc_exporter\", instance=\"$instance\"}, host_id)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": true,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "oGRAC指标",
+  "version": 0,
+  "weekStart": ""
+}
