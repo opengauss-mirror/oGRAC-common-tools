@@ -27,6 +27,8 @@ cp -r skills/ograc-deploy-two-node ~/.codex/skills/
 | [`skills/ograc-deploy-two-node/`](skills/ograc-deploy-two-node/SKILL.md) | 两节点集群构建、安装、启动、验证 | zhangzq131 |
 | [`skills/ograc-restore-cold-backup/`](skills/ograc-restore-cold-backup/SKILL.md) | `dsscmd cp` 冷备与整实例恢复 | zhangzq131 |
 | [`skills/ograc-prepare-tpcc-data/`](skills/ograc-prepare-tpcc-data/SKILL.md) | TPC-C 数据准备（默认 100 仓） | zhangzq131 |
+| [`skills/ograc-check-long-stability/`](skills/ograc-check-long-stability/SKILL.md) | 长稳状态、容量监控与实例现场采集 | jyn88 |
+| [`skills/ograc-check-tpcc-consistency/`](skills/ograc-check-tpcc-consistency/SKILL.md) | TPCC 业务一致性检查与逐项证据 | jyn88 |
 | [`skills/ograc-run-process-fault-longrun/`](skills/ograc-run-process-fault-longrun/SKILL.md) | 进程故障长稳流水线 | zhangzq131 |
 | [`skills/ograc-develop-from-design/`](skills/ograc-develop-from-design/SKILL.md) | 设计文档驱动开发（GBP/UB） | shirley_zhengx |
 | [`skills/ograc-review-pr/`](skills/ograc-review-pr/SKILL.md) | GitCode PR 行级检视 | shirley_zhengx |

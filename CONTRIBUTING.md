@@ -93,12 +93,12 @@ python3 ci/check_skills.py  # 只跑 skill 规范校验（agentskills）
 |---|---|---|
 | 仓库整体、根 README、`ci/`、`CODEOWNERS` | zhangzq131（提交历史中亦作 `zhangzq`） | zhangzq131@gmail.com |
 | `skills/ograc-deploy-two-node`、`skills/ograc-restore-cold-backup`、`skills/ograc-prepare-tpcc-data`、`skills/ograc-run-process-fault-longrun`、`tools/` | zhangzq131 | zhangzq131@gmail.com |
+| `skills/ograc-check-long-stability`、`skills/ograc-check-tpcc-consistency` | jyn88 | GitCode：@jyn88 |
 | `skills/ograc-develop-from-design`、`skills/ograc-review-pr` | shirley_zhengx | zhengxue6@huawei.com |
 | `skills/ograc-review-docs` | luodongxu | luodongxu77@163.com |
 | `vendor/benchmarksql_ograc/` | hwworkholic | arcoalien@qq.com |
 | `docs/ub-installation/` | huan（GitCode 登录名待确认） | hejiahuan11@h-partners.com |
 
-`install-two-node.sh` 已删除，jyn88 名下暂无模块；需要时再指派。
 
 已迁出模块（改动请到对应仓库）：
 
