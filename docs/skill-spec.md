@@ -131,15 +131,16 @@ python3 ci/check_skills.py --root <dir>   # 指定目录（用于自测）
 
 ## 8. 现状
 
-截至 2026-11-30：
+截至 2026-12-01：
 
 | 检查 | 结果 |
 |---|---|
-| 上游规范（第 1–3 节） | 8 个 skill，全部合规 |
-| oGRAC 命名规则（第 4 节） | 8 个 skill，全部合规 |
-| 摆放（第 5 节） | 8 个 skill 均在 `skills/<name>/` |
+| 上游规范（第 1–3 节） | 9 个 skill，全部合规 |
+| oGRAC 命名规则（第 4 节） | 9 个 skill，全部合规 |
+| 摆放（第 5 节） | 9 个 skill 均在 `skills/<name>/` |
 
 新增 `ograc-publish-jenkins-job`（bash 脚本发布为 Jenkins 作业/Pipeline），已按本文第 4 节命名规则落地。
+新增 `ograc-diagnose-pooling-yat-ci`（资源池化 CI 诊断分析），已按本文第 4 节命名规则落地。
 
 `python3 ci/check_skills.py` 退出码 0，只剩 1 条 WARN：`ograc-develop-from-design` 使用非规范字段 `disable-model-invocation`（第 5 节第 4 条允许，需在 PR 说明理由）。
 
