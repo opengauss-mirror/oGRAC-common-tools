@@ -37,7 +37,10 @@ scrape_configs:
         labels:
           instance: pushgateway_b
 
-  # host_id 必须与该主机上数据库目标的 host_id 一致，用于看板联动。
+  # host_id 是在本文件中自定义的主机标识。
+  # 必须同时配置下面 node_exporter 和 ograc 两类抓取目标的 labels.host_id：
+  # 同一数据库主机使用相同值，不同主机使用不同值；同一主机上的多个数据库可共用。
+  # 例如 node_a 与 ograc_a 都填 host_a；也可将这两处统一命名为 node_214。
   - job_name: "node_exporter"
     static_configs:
       - targets: ["host1:9100"]
@@ -52,6 +55,7 @@ scrape_configs:
   # job 名与 ograc-health.rules.yml 中的 job="ograc" 保持一致。
   # 有 exporter_target_id 的实例使用 /metrics/<id>，id 必须与 Exporter targets[].id 一致。
   # 没有该标签的实例使用默认 /metrics；instance 必须能唯一标识数据库实例。
+  # host_id 按数据库实际所在主机匹配 node_exporter，与 Exporter 进程所在主机无关。
   - job_name: "ograc"
     metrics_path: "/metrics"
     relabel_configs:
@@ -63,12 +67,12 @@ scrape_configs:
       - targets: ["host2:9853"]
         labels:
           instance: ograc_a
-          host_id: host_a
+          host_id: host_a # 与上方 host1:9100 的 host_id 一致，尽管 Exporter 位于 host2。
           exporter_target_id: cluster_a_db1
       - targets: ["host2:9853"]
         labels:
           instance: ograc_b
-          host_id: host_b
+          host_id: host_b # 与上方 host2:9100 的 host_id 一致。
           exporter_target_id: cluster_b_db1
 
       # 单目标 Exporter 示例：不设置 exporter_target_id，直接抓取 /metrics。
