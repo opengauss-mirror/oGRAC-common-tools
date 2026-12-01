@@ -59,3 +59,9 @@
 
 - Exporter 项目由根目录迁入 tools/oGRAC-prometheus-exporter/，原根目录 node.json 一并归入该工具目录。
 - 同步更新根目录和 tools 目录索引、部署示例路径；本地临时配置随目录移动且不提交。
+
+## 新增长稳 skill（2026-12-01）
+
+- [长稳监控与现场采集](../skills/ograc-check-long-stability/SKILL.md)：提炼状态、容量、内存与堆栈采集，配置由运行时传入，不保留原脚本的邮件凭据。
+- [TPCC 业务一致性检查](../skills/ograc-check-tpcc-consistency/SKILL.md)：保留原 SELECT 检查关系并修正第 5 项缺行覆盖，采用本地 OS 认证，无 IP 或密码配置。
+- 原“长稳”目录未修改；普罗米修斯未纳入；两个 skill 的模块责任人均为 `jyn88`，与根目录索引、贡献规范和 `CODEOWNERS` 保持一致。
