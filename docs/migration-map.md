@@ -53,6 +53,8 @@
 4. **R15、R10（开关）**：评审路由与流水线开关，两项都要管理员在页面动。
 5. **S4**：安全仓自建规范。
 
+新增工具：[`ograc-yat-single`](../tools/ograc-yat-single/README.md)；对应 skill：[`ograc-test-yat-single`](../skills/ograc-test-yat-single/SKILL.md)，用于单节点 YAT 全量周测、报告重建和 SCHD 用例计数。
+
 ## Prometheus 工具目录适配
 
 - Exporter 项目由根目录迁入 tools/oGRAC-prometheus-exporter/，原根目录 node.json 一并归入该工具目录。

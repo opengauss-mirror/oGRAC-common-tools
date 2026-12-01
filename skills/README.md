@@ -5,6 +5,7 @@ oGRAC 的 agent skill 集合。每个子目录一个 skill，入口固定为 `<s
 | skill | 作用 | 责任人 |
 |---|---|---|
 | [`ograc-deploy-two-node/`](ograc-deploy-two-node/SKILL.md) | 两节点集群的构建、安装、启动、验证 | zhangzq131 |
+| [`ograc-test-yat-single/`](ograc-test-yat-single/SKILL.md) | 单节点 YAT 全量周测、报告重建与 SCHD 计数，引用工具目录中的唯一脚本 | Nerifish |
 | [`ograc-restore-cold-backup/`](ograc-restore-cold-backup/SKILL.md) | `dsscmd cp` 停机一致冷备与整实例回拷 | zhangzq131 |
 | [`ograc-prepare-tpcc-data/`](ograc-prepare-tpcc-data/SKILL.md) | TPC-C 数据准备（默认 100 仓） | zhangzq131 |
 | [`ograc-run-process-fault-longrun/`](ograc-run-process-fault-longrun/SKILL.md) | 冷备恢复 + 全冲突 TPC-C + 随机 SIGKILL 的长稳流水线 | zhangzq131 |
