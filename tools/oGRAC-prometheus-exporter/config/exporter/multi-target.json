@@ -1,7 +1,5 @@
 {
   "collection_parallelism": 4,
-  "collection_queue_capacity": 128,
-  "refresh_wait_seconds": 10,
   "connect_timeout_seconds": 5,
   "socket_timeout_seconds": 15,
   "port": 9853,

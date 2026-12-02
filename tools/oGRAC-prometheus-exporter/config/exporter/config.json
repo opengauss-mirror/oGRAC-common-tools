@@ -1,16 +1,4 @@
 {
-  "collection_parallelism": 4,
-  "collection_queue_capacity": 128,
-  "refresh_wait_seconds": 10,
-  "connect_timeout_seconds": 5,
-  "socket_timeout_seconds": 15,
-  "port": 9853,
-  "driver_class": "org.opengauss.Driver",
-  "jdbc_url": "jdbc:oGRAC://<DB_IP>:20033",
-  "username": "YOUR_DB_USER",
-  "password": "CHANGE_ME",
-  "hostname": "cluster-a-db1",
-
   "queries": [
     {
       "name": "SESSION_ACTIVE_STATUS",

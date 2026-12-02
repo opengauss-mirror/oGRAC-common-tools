@@ -1,12 +1,15 @@
 package org.opengauss.ograc.exporter.app;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.BindException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.security.MessageDigest;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -20,6 +23,9 @@ import java.util.concurrent.TimeUnit;
 import com.github.theprez.jcmdutils.AppLogger;
 import com.github.theprez.jcmdutils.ConsoleQuestionAsker;
 import org.json.simple.parser.ParseException;
+import org.json.simple.JSONValue;
+import org.json.simple.parser.ContainerFactory;
+import org.json.simple.parser.JSONParser;
 
 import io.prometheus.client.CollectorRegistry;
 import org.opengauss.ograc.exporter.config.ExporterSettings;
@@ -73,6 +79,7 @@ public class OgracExporterApplication {
     try {
       File configFile = resolveConfigFile();
       ExporterSettings rootSettings = new ExporterSettings(logger, configFile);
+      rootSettings.getRuntimeParameters();
       port = rootSettings.getPort(logger);
       scheduler = new org.opengauss.ograc.exporter.metrics.CollectionScheduler(
           rootSettings.getCollectionParallelism(), rootSettings.getCollectionQueueCapacity());
@@ -96,7 +103,8 @@ public class OgracExporterApplication {
         initialTargets.put("single", target);
       }
 
-      runtime = new RuntimeConfiguration(configFile, port, multiTarget, initialTargets);
+      runtime = new RuntimeConfiguration(configFile, port, multiTarget, initialTargets,
+          rootSettings.getRuntimeParameters());
       endpoint = new MetricsHttpEndpoint(logger, port, multiTarget,
           toEndpointTargets(initialTargets), runtime::reload);
       endpoint.useScheduler(scheduler, rootSettings.getRefreshWaitSeconds());
@@ -137,6 +145,7 @@ public class OgracExporterApplication {
     String currentTarget = "root";
     try {
       ExporterSettings rootSettings = new ExporterSettings(logger, resolveConfigFile(false));
+      rootSettings.getRuntimeParameters();
       int port = rootSettings.getPort(logger);
       int targetCount = 0;
       int queryCount = 0;
@@ -306,14 +315,16 @@ public class OgracExporterApplication {
     private final File configFile;
     private final int port;
     private final boolean multiTarget;
+    private final Map<String, String> runtimeParameters;
     private Map<String, ExporterTarget> currentTargets;
     private MetricsHttpEndpoint endpoint;
 
     private RuntimeConfiguration(File configFile, int port, boolean multiTarget,
-        Map<String, ExporterTarget> initialTargets) {
+        Map<String, ExporterTarget> initialTargets, Map<String, String> runtimeParameters) {
       this.configFile = configFile;
       this.port = port;
       this.multiTarget = multiTarget;
+      this.runtimeParameters = runtimeParameters;
       this.currentTargets = Collections.unmodifiableMap(new LinkedHashMap<>(initialTargets));
     }
 
@@ -376,6 +387,9 @@ public class OgracExporterApplication {
 
     private LinkedHashMap<String, TargetSpec> readTargetSpecs() throws Exception {
       ExporterSettings rootSettings = new ExporterSettings(logger, configFile);
+      if (!runtimeParameters.equals(rootSettings.getRuntimeParameters())) {
+        throw new IllegalArgumentException("Changing runtime parameters requires restart");
+      }
       if (rootSettings.isMultiTargetConfig() != multiTarget) {
         throw new IllegalArgumentException("Changing between single-target and multi-target mode requires restart");
       }
@@ -451,13 +465,73 @@ public class OgracExporterApplication {
     if (in == null) {
       throw new IOException("Could not find resource to create " + destination.getName());
     }
-    try (FileOutputStream out = new FileOutputStream(destination, false)) {
-      byte[] buffer = new byte[1024];
-      int len;
-      while ((len = in.read(buffer)) > 0) {
-        out.write(buffer, 0, len);
+    return writeTemplate(destination, in);
+  }
+
+  @SuppressWarnings({ "unchecked", "rawtypes" })
+  File writeTemplate(File destination, InputStream input) throws IOException {
+    // Parse and format completely before creating any file. Preserve object key order.
+    StringBuilder content = new StringBuilder();
+    try (InputStreamReader reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
+      Object parsed = new JSONParser().parse(reader, new ContainerFactory() {
+        public Map createObjectContainer() { return new LinkedHashMap<>(); }
+        public List creatArrayContainer() { return new LinkedList<>(); }
+      });
+      if (!(parsed instanceof Map)) throw new IOException("Bundled query template must be an object");
+      Map<String, Object> template = new LinkedHashMap<>();
+      template.put("port", ExporterSettings.DEFAULT_PORT);
+      template.put("driver_class", ExporterSettings.DEFAULT_DRIVER_CLASS);
+      template.put("jdbc_url", "jdbc:oGRAC://<DB_IP>:20033");
+      template.put("username", "YOUR_DB_USER");
+      template.put("password", "CHANGE_ME");
+      template.put("hostname", "cluster-a-db1");
+      template.putAll((Map<String, Object>) parsed);
+      appendJson(content, template, 0);
+      content.append('\n');
+    } catch (ParseException e) {
+      throw new IOException("Invalid bundled query template", e);
+    }
+    Path target = destination.toPath().toAbsolutePath();
+    Path temporary = Files.createTempFile(target.getParent(), ".ograc-config-", ".tmp");
+    try {
+      Files.write(temporary, content.toString().getBytes(StandardCharsets.UTF_8));
+      try {
+        Files.move(temporary, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+      } catch (AtomicMoveNotSupportedException e) {
+        Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
       }
+    } finally {
+      Files.deleteIfExists(temporary);
     }
     return destination;
+  }
+
+  private static void appendJson(StringBuilder out, Object value, int depth) {
+    boolean object = value instanceof Map;
+    if (!object && !(value instanceof List)) {
+      out.append(JSONValue.toJSONString(value));
+      return;
+    }
+    out.append(object ? '{' : '[');
+    Iterable<?> entries = object ? ((Map<?, ?>) value).entrySet() : (List<?>) value;
+    boolean first = true;
+    for (Object entry : entries) {
+      if (!first) out.append(',');
+      out.append('\n');
+      for (int i = 0; i <= depth; i++) out.append("  ");
+      Object child = entry;
+      if (object) {
+        Map.Entry<?, ?> field = (Map.Entry<?, ?>) entry;
+        out.append(JSONValue.toJSONString(field.getKey())).append(": ");
+        child = field.getValue();
+      }
+      appendJson(out, child, depth + 1);
+      first = false;
+    }
+    if (!first) {
+      out.append('\n');
+      for (int i = 0; i < depth; i++) out.append("  ");
+    }
+    out.append(object ? '}' : ']');
   }
 }

@@ -31,7 +31,12 @@ public class ExporterSettings {
   public static final int DEFAULT_PORT = 9853;
   private static final int DEFAULT_QUERY_TIMEOUT_SECONDS = 5;
   private static final int MAX_QUERY_TIMEOUT_SECONDS = Integer.MAX_VALUE / 1000;
-  private static final String DEFAULT_DRIVER_CLASS = "org.opengauss.Driver";
+  public static final String DEFAULT_DRIVER_CLASS = "org.opengauss.Driver";
+  private static final String[] RUNTIME_KEYS = { "collection_parallelism",
+      "connect_timeout_seconds", "socket_timeout_seconds" };
+  private static final String[] REMOVED_RUNTIME_KEYS = { "collection_queue_capacity", "refresh_wait_seconds" };
+  private static final int COLLECTION_QUEUE_CAPACITY = 128;
+  private static final int REFRESH_WAIT_SECONDS = 10;
   private static final Pattern PROM_LABEL_NAME = Pattern.compile("[a-zA-Z_][a-zA-Z0-9_]*");
   private static final Pattern TARGET_ID = Pattern.compile("[A-Za-z0-9_-]+");
   private final JSONObject m_json;
@@ -148,7 +153,23 @@ public class ExporterSettings {
       JSONParser parser = new JSONParser();
       m_json = (JSONObject) parser.parse(reader);
     }
+    rejectRemovedRuntimeParameters(m_json);
+    rejectRemovedRuntimeParameters(targetOverrides);
+    if (targetId != null) {
+      for (String key : RUNTIME_KEYS) {
+        if (m_json.containsKey(key)) {
+          throw new IllegalArgumentException(key + " must be configured in the multi-target entry file, not "
+              + m_file.getAbsolutePath());
+        }
+      }
+    }
     m_json.putAll(targetOverrides);
+    // Target overrides are also fingerprint inputs; retain their numeric JSON types.
+    for (String key : RUNTIME_KEYS) {
+      if (targetOverrides.containsKey(key)) {
+        m_json.put(key, Long.valueOf(targetOverrides.get(key)));
+      }
+    }
   }
 
   public boolean isMultiTargetConfig() {
@@ -156,6 +177,7 @@ public class ExporterSettings {
   }
 
   public List<TargetDefinition> getTargets() throws IOException {
+    Map<String, String> runtimeParameters = getRuntimeParameters();
     Object targetsValue = m_json.get("targets");
     if (!(targetsValue instanceof JSONArray)) {
       throw new IllegalArgumentException("targets must be a non-empty array");
@@ -173,6 +195,7 @@ public class ExporterSettings {
         throw new IllegalArgumentException("each targets entry must be an object");
       }
       JSONObject target = (JSONObject) value;
+      rejectRemovedRuntimeParameters(target);
       Object idValue = target.get("id");
       Object configValue = target.get("config_file");
       String id = idValue == null ? "" : idValue.toString().trim();
@@ -195,7 +218,12 @@ public class ExporterSettings {
             + " is missing config_file and root query_config_file");
       }
 
-      Map<String, String> overrides = new LinkedHashMap<>();
+      Map<String, String> overrides = new LinkedHashMap<>(runtimeParameters);
+      for (String key : RUNTIME_KEYS) {
+        if (target.containsKey(key)) {
+          throw new IllegalArgumentException(key + " must be configured at the top level of the multi-target entry file");
+        }
+      }
       for (String key : new String[] { "driver_class", "jdbc_url", "username", "password", "hostname" }) {
         Object targetValue = target.get(key);
         if (targetValue == null) {
@@ -408,16 +436,33 @@ public class ExporterSettings {
     return result;
   }
 
-  public int getCollectionParallelism() { return positiveSetting("collection_parallelism", 4); }
-  public int getCollectionQueueCapacity() { return positiveSetting("collection_queue_capacity", 128); }
-  public int getRefreshWaitSeconds() { return positiveSetting("refresh_wait_seconds", 10); }
-  public int getConnectTimeoutSeconds() { return positiveSetting("connect_timeout_seconds", 5); }
-  public int getSocketTimeoutSeconds() { return positiveSetting("socket_timeout_seconds", 15); }
-  private int positiveSetting(String key, int fallback) {
+  public int getCollectionParallelism() { return boundedSetting("collection_parallelism", 4, 16); }
+  public int getCollectionQueueCapacity() { return COLLECTION_QUEUE_CAPACITY; }
+  public int getRefreshWaitSeconds() { return REFRESH_WAIT_SECONDS; }
+  public int getConnectTimeoutSeconds() { return boundedSetting("connect_timeout_seconds", 5, 30); }
+  public int getSocketTimeoutSeconds() { return boundedSetting("socket_timeout_seconds", 15, 120); }
+  public Map<String, String> getRuntimeParameters() {
+    Map<String, String> values = new LinkedHashMap<>();
+    values.put("collection_parallelism", Integer.toString(getCollectionParallelism()));
+    values.put("connect_timeout_seconds", Integer.toString(getConnectTimeoutSeconds()));
+    values.put("socket_timeout_seconds", Integer.toString(getSocketTimeoutSeconds()));
+    return Collections.unmodifiableMap(values);
+  }
+  private static void rejectRemovedRuntimeParameters(Map<?, ?> config) {
+    for (String key : REMOVED_RUNTIME_KEYS) {
+      if (config.containsKey(key)) {
+        int fixedValue = "collection_queue_capacity".equals(key) ? COLLECTION_QUEUE_CAPACITY : REFRESH_WAIT_SECONDS;
+        throw new IllegalArgumentException(key + " is no longer configurable; remove it from the configuration"
+            + " (fixed value: " + fixedValue + ")");
+      }
+    }
+  }
+
+  private int boundedSetting(String key, int fallback, int maximum) {
+    if (!m_json.containsKey(key)) return fallback;
     Object value = m_json.get(key);
-    if (value == null) return fallback;
-    if (!(value instanceof Long) || (Long) value < 1 || (Long) value > 86400)
-      throw new IllegalArgumentException(key + " must be an integer between 1 and 86400");
+    if (!(value instanceof Long) || (Long) value < 1 || (Long) value > maximum)
+      throw new IllegalArgumentException(key + " must be an integer between 1 and " + maximum);
     return ((Long) value).intValue();
   }
 
@@ -615,32 +660,33 @@ public class ExporterSettings {
   }
 
   public int getPort(AppLogger _logger) {
-    String portEnv = System.getenv("OGRAC_EXPORTER_PORT");
-    if (StringUtils.isEmpty(portEnv)) {
-      portEnv = System.getenv("PORT");
+    return getPort(System.getenv(), System.getProperty("ogracexporter.port", ""));
+  }
+
+  int getPort(Map<String, String> environment, String property) {
+    for (String key : new String[] { "OGRAC_EXPORTER_PORT", "PORT" }) {
+      String value = environment.get(key);
+      if (StringUtils.isNonEmpty(value)) return parsePort(value, key);
     }
-    if (StringUtils.isNonEmpty(portEnv)) {
-      try {
-        return Integer.parseInt(portEnv);
-      } catch (NumberFormatException e) {
-        _logger.printfln_warn("Invalid exporter port in environment variable: " + portEnv);
-      }
+    if (StringUtils.isNonEmpty(property)) return parsePort(property, "ogracexporter.port");
+    if (!m_json.containsKey("port")) return DEFAULT_PORT;
+    Object value = m_json.get("port");
+    if (!(value instanceof Long) || (Long) value < 1 || (Long) value > 65535) {
+      throw new IllegalArgumentException("port must be an integer between 1 and 65535");
     }
-    String portProp = System.getProperty("ogracexporter.port", "");
-    if (StringUtils.isNonEmpty(portProp)) {
-      try {
-        return Integer.parseInt(portProp);
-      } catch (NumberFormatException e) {
-        _logger.printfln_warn("Invalid port number in 'ogracexporter.port' property: " + portProp);
-      }
-    }
-    Object val = m_json.get("port");
+    return ((Long) value).intValue();
+  }
+
+  private static int parsePort(String value, String source) {
     try {
-      return ((Number) val).intValue();
-    } catch (Exception e) {
-      _logger.printfln_err("Unable to use default port. Falling back to tool default");
-      return DEFAULT_PORT;
+      if (value.matches("[0-9]+")) {
+        int port = Integer.parseInt(value);
+        if (port >= 1 && port <= 65535) return port;
+      }
+    } catch (NumberFormatException ignored) {
+      // Overflow is reported using the same configuration error as other invalid values.
     }
+    throw new IllegalArgumentException(source + " must be an integer between 1 and 65535");
   }
 
   public String getDriverUrl() {
