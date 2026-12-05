@@ -29,6 +29,8 @@ import com.github.theprez.jcmdutils.StringUtils;
 public class ExporterSettings {
 
   public static final int DEFAULT_PORT = 9853;
+  private static final long DEFAULT_INTERVAL_SECONDS = 60;
+  private static final long MAX_INTERVAL_SECONDS = 86400;
   private static final int DEFAULT_QUERY_TIMEOUT_SECONDS = 5;
   private static final int MAX_QUERY_TIMEOUT_SECONDS = Integer.MAX_VALUE / 1000;
   public static final String DEFAULT_DRIVER_CLASS = "org.opengauss.Driver";
@@ -308,11 +310,6 @@ public class ExporterSettings {
         m_logger.printfln_err("No SQL found for query in config file %s", m_file.getAbsolutePath());
         continue;
       }
-      Object intervalObj = query.get("interval");
-      if (null == intervalObj) {
-        m_logger.printfln_verbose("INFO: No interval found for query '%s' in config file %s", sql, m_file.getAbsolutePath());
-        intervalObj = (long)Integer.MAX_VALUE;
-      }
       boolean isIncludeHostname = false;
       Object isIncludeHostnameVal = query.get("include_hostname");
       if(null != isIncludeHostnameVal) {
@@ -330,7 +327,7 @@ public class ExporterSettings {
         uniqueName = name + "#" + suffix;
       }
 
-      final long interval = (long) intervalObj;
+      final long interval = intervalSeconds(query, uniqueName);
       LabelArrays labels = buildQueryLabels(query);
       String[] sqlLabelCols = parseSqlLabelColumns(query);
       String[] valueCols = parseValueColumns(query);
@@ -464,6 +461,16 @@ public class ExporterSettings {
     if (!(value instanceof Long) || (Long) value < 1 || (Long) value > maximum)
       throw new IllegalArgumentException(key + " must be an integer between 1 and " + maximum);
     return ((Long) value).intValue();
+  }
+
+  private static long intervalSeconds(JSONObject query, String name) {
+    if (!query.containsKey("interval")) return DEFAULT_INTERVAL_SECONDS;
+    Object value = query.get("interval");
+    if (!(value instanceof Long) || (Long) value < 1 || (Long) value > MAX_INTERVAL_SECONDS) {
+      throw new IllegalArgumentException("query " + name + ": interval must be an integer between 1 and "
+          + MAX_INTERVAL_SECONDS);
+    }
+    return (Long) value;
   }
 
   private static int timeoutSeconds(JSONObject config, int fallback, String scope) {

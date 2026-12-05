@@ -90,17 +90,17 @@
     },
     {
       "name": "LATCH_STATS",
-      "counter_columns": ["GETS","MISSES","SPIN_GETS","WAIT_TIME"],
+      "counter_columns": ["GETS","MISSES","SPIN_GETS","SLEEPS"],
       "interval": 60,
       "enabled": true,
       "prefix": "LATCH_STATS",
       "label_columns": ["NAME"],
-      "value_columns": ["GETS", "MISSES", "SPIN_GETS", "WAIT_TIME"],
-      "sql": "SELECT NAME, GETS, MISSES, SPIN_GETS, WAIT_TIME FROM DV_LATCHS"
+      "value_columns": ["GETS", "MISSES", "SPIN_GETS", "SLEEPS"],
+      "sql": "SELECT NAME, GETS, MISSES, SPIN_GETS, WAIT_TIME AS SLEEPS FROM DV_LATCHS"
     },
     {
       "name": "WAIT_STATS",
-      "counter_columns": ["COUNT"],
+      "counter_columns": ["COUNT", "TIME"],
       "interval": 60,
       "enabled": true,
       "prefix": "WAIT_STATS",
@@ -124,7 +124,7 @@
       "prefix": "BUFFER_PAGE_STATS",
       "label_columns": ["TYPE"],
       "value_columns": ["CNUM_TOTAL", "CNUM_CLEAN", "CNUM_DIRTY"],
-      "sql": "SELECT TYPE, CNUM_TOTAL, CNUM_CLEAN, CNUM_DIRTY FROM DV_BUFFER_PAGE_STATS"
+      "sql": "SELECT TYPE, SUM(CNUM_TOTAL) AS CNUM_TOTAL, SUM(CNUM_CLEAN) AS CNUM_CLEAN, SUM(CNUM_DIRTY) AS CNUM_DIRTY FROM DV_BUFFER_PAGE_STATS GROUP BY TYPE"
     },
     {
       "name": "DRC_INFO_STATS",
@@ -167,13 +167,12 @@
       "interval": 60,
       "enabled": true,
       "prefix": "DRC_LOCAL_LOCK_INFO",
-      "label_columns": ["DRID_TYPE"],
-      "value_columns": ["COUNT", "IS_LOCKED", "LOCK_MODE"],
-      "sql": "SELECT DRID_TYPE, COUNT, IS_LOCKED, LOCK_MODE FROM DV_DRC_LOCAL_LOCK_INFO"
+      "label_columns": ["DRID_TYPE", "IS_LOCKED", "LOCK_MODE"],
+      "value_columns": ["COUNT"],
+      "sql": "SELECT DRID_TYPE, IS_LOCKED, LOCK_MODE, SUM(COUNT) AS COUNT FROM DV_DRC_LOCAL_LOCK_INFO GROUP BY DRID_TYPE, IS_LOCKED, LOCK_MODE"
     },
     {
       "name": "DSS_TIME_STATS",
-      "counter_columns": ["PREAD_WAIT_COUNT","PREAD_WAIT_TIME","PWRITE_WAIT_COUNT","PWRITE_WAIT_TIME","PREAD_SYN_META_WAIT_COUNT","PREAD_SYN_META_WAIT_TIME","PWRITE_SYN_META_WAIT_COUNT","PWRITE_SYN_META_WAIT_TIME","PREAD_DISK_WAIT_COUNT","PREAD_DISK_WAIT_TIME","PWRITE_DISK_WAIT_COUNT","PWRITE_DISK_WAIT_TIME","FOPEN_WAIT_COUNT","FOPEN_WAIT_TIME","STAT_WAIT_COUNT","STAT_WAIT_TIME","LOCK_VG_WAIT_COUNT","LOCK_VG_WAIT_TIME","LATCH_CONTEXT_WAIT_COUNT","LATCH_CONTEXT_WAIT_TIME"],
       "interval": 60,
       "enabled": true,
       "prefix": "DSS_TIME_STATS",

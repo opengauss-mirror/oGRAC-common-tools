@@ -16,6 +16,28 @@ public class OgracExporterApplicationTest {
   public TemporaryFolder temp = new TemporaryFolder();
 
   @Test
+  public void checkConfigRejectsInvalidQueryIntervalsWithoutConnecting() throws Exception {
+    String previous = System.getProperty("ogracexporter.config");
+    try {
+      for (String interval : new String[] {"1", "86400", "0", "-1", "1.5", "\"60\"", "null", "86401"}) {
+        File entry = temp.newFile();
+        String json = "{\"driver_class\":\"org.h2.Driver\","
+            + "\"jdbc_url\":\"jdbc:h2:mem:interval_check;IFEXISTS=TRUE\","
+            + "\"username\":\"sa\",\"password\":\"\",\"queries\":[{\"name\":\"BAD_INT\","
+            + "\"sql\":\"SELECT 1\",\"interval\":" + interval + "}]}";
+        Files.write(entry.toPath(), json.getBytes(StandardCharsets.UTF_8));
+        System.setProperty("ogracexporter.config", entry.getAbsolutePath());
+        int expected = interval.equals("1") || interval.equals("86400") ? 0 : 1;
+        assertEquals(interval, expected, new OgracExporterApplication(AppLogger.getSingleton(false))
+            .run(new String[] {"--check-config"}));
+      }
+    } finally {
+      if (previous == null) System.clearProperty("ogracexporter.config");
+      else System.setProperty("ogracexporter.config", previous);
+    }
+  }
+
+  @Test
   public void checkConfigRejectsInvalidPortWithoutFallingBack() throws Exception {
     File config = temp.newFile("invalid-port.json");
     String previousConfig = System.getProperty("ogracexporter.config");

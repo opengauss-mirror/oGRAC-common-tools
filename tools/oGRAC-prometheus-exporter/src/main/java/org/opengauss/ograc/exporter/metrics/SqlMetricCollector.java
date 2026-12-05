@@ -182,7 +182,7 @@ public class SqlMetricCollector implements MetricCollector {
       }
 
       for (int idx : m_explicitValueJdbcIndices) {
-        String columnName = metadata.getColumnName(idx);
+        String columnName = metricColumnName(metadata, idx);
         String columnLabel = metadata.getColumnLabel(idx);
         String columnTypeStr = metadata.getColumnTypeName(idx);
         String gaugeName = getGaugeName(columnName, null);
@@ -223,7 +223,7 @@ public class SqlMetricCollector implements MetricCollector {
         if (!isResultColumnNumeric(metadata, i)) {
           continue;
         }
-        String columnName = metadata.getColumnName(i);
+        String columnName = metricColumnName(metadata, i);
         String columnLabel = metadata.getColumnLabel(i);
         String columnTypeStr = metadata.getColumnTypeName(i);
         String gaugeName = getGaugeName(columnName, null);
@@ -243,7 +243,7 @@ public class SqlMetricCollector implements MetricCollector {
 
       if (!m_isMultiRow) {
         for (int i = 1; i <= columnCount; i++) {
-          String columnName = metadata.getColumnName(i);
+          String columnName = metricColumnName(metadata, i);
           String columnTypeStr = metadata.getColumnTypeName(i);
           String columnLabel = metadata.getColumnLabel(i);
           if (!isResultColumnNumeric(metadata, i)) {
@@ -262,6 +262,15 @@ public class SqlMetricCollector implements MetricCollector {
     }
 
     
+  }
+
+  /** Explicit value columns name the SQL result, including aliases, rather than its underlying table column. */
+  private String metricColumnName(ResultSetMetaData metadata, int index) throws SQLException {
+    if (m_explicitValueJdbcIndices != null) {
+      String label = metadata.getColumnLabel(index);
+      if (label != null && !label.isEmpty()) return label;
+    }
+    return metadata.getColumnName(index);
   }
 
   private static Integer findColumnIndex(ResultSetMetaData _meta, int _columnCount, String _wanted)
@@ -469,7 +478,7 @@ public class SqlMetricCollector implements MetricCollector {
           }
           if (m_explicitValueJdbcIndices != null) {
             for (int idx : m_explicitValueJdbcIndices) {
-              String columnName = meta.getColumnName(idx);
+              String columnName = metricColumnName(meta, idx);
               SqlSnapshotMetric gauge = m_gauges.get(getGaugeName(columnName, null));
               if (gauge == null) {
                 continue;
@@ -488,7 +497,7 @@ public class SqlMetricCollector implements MetricCollector {
               if (!isResultColumnNumeric(meta, i)) {
                 continue;
               }
-              String columnName = meta.getColumnName(i);
+              String columnName = metricColumnName(meta, i);
               SqlSnapshotMetric gauge = m_gauges.get(getGaugeName(columnName, null));
               if (gauge == null) {
                 continue;
@@ -505,7 +514,7 @@ public class SqlMetricCollector implements MetricCollector {
         while (rs.next()) {
           String multiRowName = "";
           for (int i = 1; i <= columnCount; i++) {
-            String columnName = meta.getColumnName(i);
+            String columnName = metricColumnName(meta, i);
             final SqlSnapshotMetric gauge;
             if (m_isMultiRow) {
               if (1 == i) {

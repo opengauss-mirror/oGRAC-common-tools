@@ -7,6 +7,19 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class CollectionSchedulerTest {
+  @Test public void rejectsInvalidIntervalsInsteadOfSilentlySchedulingEverySecond() {
+    try (CollectionScheduler scheduler = new CollectionScheduler(1, 1)) {
+      for (long interval : new long[] {0, -1, 86401, Long.MAX_VALUE}) {
+        try {
+          scheduler.add(tolerance -> {}, interval);
+          fail("Expected invalid interval: " + interval);
+        } catch (IllegalArgumentException expected) {
+          assertTrue(expected.getMessage().contains("interval"));
+        }
+      }
+    }
+  }
+
   @Test public void refreshSelectsOnlyRequestedTargetAndRemovalStopsScheduling() throws Exception {
     AtomicInteger first = new AtomicInteger(), second = new AtomicInteger();
     MetricCollector a = tolerance -> first.incrementAndGet();
