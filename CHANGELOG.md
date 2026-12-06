@@ -25,6 +25,7 @@
 - `vendor/benchmarksql_ograc/NOTICE.md`：标明上游许可未随源码保留，禁止按 MulanPSL 再分发。
 - `skills/ograc-review-pr/`：从 `ograc-dev-design` 拆出的 GitCode PR 行级检视 skill，自带 `.gitignore` 隔离凭据文件。
 - `tools/ograc-sim-single/README.md`：补上原 `common-scripts/README.md` 的内容并说明 `OGRAC_SYS_PASSWORD`。
+- `skills/ograc-build-single-node/`：单节点源码编译与 `og_regress` smoke 验证 skill，含 `preflight`/`build`/`run_smoke`/`cleanup` 脚本，覆盖环境预检、子模块/Bison 准备、编译、结果判读与失败清理。
 
 ### Changed
 

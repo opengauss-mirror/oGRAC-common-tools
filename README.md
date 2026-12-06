@@ -34,6 +34,7 @@ cp -r skills/ograc-deploy-two-node ~/.codex/skills/
 | [`skills/ograc-review-pr/`](skills/ograc-review-pr/SKILL.md) | GitCode PR 行级检视 | shirley_zhengx |
 | [`skills/ograc-review-docs/`](skills/ograc-review-docs/SKILL.md) | 中文文档低级错误检视与修复 | luodongxu |
 | [`skills/ograc-test-yat-single/`](skills/ograc-test-yat-single/SKILL.md) | 单节点 YAT 全量周测、归档报告重建与 SCHD 计数 | Nerifish |
+| [`skills/ograc-build-single-node/`](skills/ograc-build-single-node/SKILL.md) | 单节点源码编译、`og_regress` smoke 验证与失败清理 | zhangbingliang |
 | [`tools/`](tools/README.md) | 会话外工具（单机 LUN 模拟环境） | zhangzq131 |
 | [`tools/ograc-yat-single/`](tools/ograc-yat-single/README.md) | 单文件单节点 YAT 周测脚本 | Nerifish |
 | [`vendor/benchmarksql_ograc/`](vendor/benchmarksql_ograc/README.md) | BenchmarkSQL 5.0 的 oGRAC 分支，只保留源码 + [`BUILD.md`](vendor/benchmarksql_ograc/BUILD.md) | hwworkholic |

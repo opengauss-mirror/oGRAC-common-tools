@@ -65,3 +65,8 @@
 - [长稳监控与现场采集](../skills/ograc-check-long-stability/SKILL.md)：提炼状态、容量、内存与堆栈采集，配置由运行时传入，不保留原脚本的邮件凭据。
 - [TPCC 业务一致性检查](../skills/ograc-check-tpcc-consistency/SKILL.md)：保留原 SELECT 检查关系并修正第 5 项缺行覆盖，采用本地 OS 认证，无 IP 或密码配置。
 - 原“长稳”目录未修改；普罗米修斯未纳入；两个 skill 的模块责任人均为 `jyn88`，与根目录索引、贡献规范和 `CODEOWNERS` 保持一致。
+
+## 新增单节点编译 skill（2026-12-07）
+
+- [单节点源码编译与 smoke 验证](../skills/ograc-build-single-node/SKILL.md)：基于 oGRAC 源码仓 README 的单节点编译、`og_regress` smoke 与失败清理链路，补齐两节点部署、YAT 周测之外的本地构建验证。
+- 含 4 个脚本（预检、编译、smoke、清理）；根 README、`skills/README.md` 与 `CODEOWNERS` 已同步，责任人为 `zhangbingliang`。
