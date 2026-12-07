@@ -141,6 +141,7 @@ python3 ci/check_skills.py --root <dir>   # 指定目录（用于自测）
 
 新增 `ograc-publish-jenkins-job`（bash 脚本发布为 Jenkins 作业/Pipeline），已按本文第 4 节命名规则落地。
 新增 `ograc-diagnose-pooling-yat-ci`（资源池化 CI 诊断分析），已按本文第 4 节命名规则落地。
+新增 `ograc-run-ogbackup`（`ogbackup` 在线备份与离线恢复），已按本文第 4 节命名规则落地。
 
 `python3 ci/check_skills.py` 退出码 0，只剩 1 条 WARN：`ograc-develop-from-design` 使用非规范字段 `disable-model-invocation`（第 5 节第 4 条允许，需在 PR 说明理由）。
 
