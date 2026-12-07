@@ -15,6 +15,7 @@ oGRAC 的 agent skill 集合。每个子目录一个 skill，入口固定为 `<s
 | [`ograc-publish-jenkins-job/`](ograc-publish-jenkins-job/SKILL.md) | 把 bash 脚本发布为 Jenkins freestyle 作业（指定视图/节点/参数） | Miyano |
 | [`ograc-diagnose-pooling-yat-ci/`](ograc-diagnose-pooling-yat-ci/SKILL.md) | 资源池化 CI 诊断分析（证据链 + 根因报告，中低问题直接给结论） | Miyano |
 | [`ograc-build-single-node/`](ograc-build-single-node/SKILL.md) | 从源码编译单节点，跑 `og_regress` smoke 做构建验证与失败清理 | zhangbingliang |
+| [`ograc-run-ogbackup/`](ograc-run-ogbackup/SKILL.md) | `ogbackup` 在线备份与离线恢复（原地 / 目标目录），含只读预检脚本与报错对照 | muyulinzhong |
 
 ## 通用约定
 
