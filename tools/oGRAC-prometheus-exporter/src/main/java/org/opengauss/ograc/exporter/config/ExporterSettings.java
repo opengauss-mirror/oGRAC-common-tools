@@ -1,9 +1,11 @@
 package org.opengauss.ograc.exporter.config;
 
 import java.io.File;
-import java.io.FileReader;
+import java.io.PushbackReader;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.io.IOException;
-import java.io.Reader;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Arrays;
@@ -152,11 +154,19 @@ public class ExporterSettings {
     m_file = _file.getAbsoluteFile();
     m_environmentPrefix = targetId == null ? null
         : targetId.toUpperCase(Locale.ROOT).replace('-', '_');
-    try (Reader reader = new FileReader(_file)) {
+    try (PushbackReader reader = new PushbackReader(
+        Files.newBufferedReader(m_file.toPath(), StandardCharsets.UTF_8), 1)) {
+      int first = reader.read();
+      if (first != -1 && first != '\uFEFF') {
+        reader.unread(first);
+      }
       JSONParser parser = new JSONParser();
       Object parsed = parser.parse(reader);
       if (!(parsed instanceof JSONObject)) throw new IllegalArgumentException("configuration root must be an object");
       m_json = (JSONObject) parsed;
+    } catch (CharacterCodingException e) {
+      throw new IOException("Invalid UTF-8 configuration (optional leading BOM supported): "
+          + m_file.getAbsolutePath(), e);
     }
     rejectRemovedRuntimeParameters(m_json);
     rejectRemovedRuntimeParameters(targetOverrides);
