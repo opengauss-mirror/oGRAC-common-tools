@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
@@ -390,7 +391,7 @@ public class ExporterSettings {
     Set<String> counters = new HashSet<>();
     if (columns != null) {
       for (Object column : (JSONArray) columns) {
-        if (!(column instanceof String) || !numeric.contains(column.toString().toUpperCase(Locale.ROOT))) {
+        if (!(column instanceof String) || column.toString().trim().isEmpty() || numeric.isEmpty()) {
           throw new IllegalArgumentException("counter_columns must reference explicit value_columns: " + name);
         }
         counters.add(column.toString().toUpperCase(Locale.ROOT));
@@ -401,7 +402,8 @@ public class ExporterSettings {
       if (!hasName) { throw new IllegalArgumentException("counter_rows requires a NAME label: " + name); }
       for (Object key : ((JSONObject) rows).keySet()) {
         Object entries = ((JSONObject) rows).get(key);
-        if (!(key instanceof String) || !numeric.contains(key) || counters.contains(key)
+        if (!(key instanceof String) || key.toString().trim().isEmpty() || numeric.isEmpty()
+            || !key.equals(key.toString().toUpperCase(Locale.ROOT)) || counters.contains(key)
             || !(entries instanceof JSONArray)) {
           throw new IllegalArgumentException("counter_rows must map uppercase value_columns to arrays: " + name);
         }
@@ -430,6 +432,18 @@ public class ExporterSettings {
       }
       for (Object value : (JSONArray) values) { result.add(value.toString()); }
     }
+    return result;
+  }
+
+  /** Column membership is resolved against JDBC metadata, which also supplies SQL aliases. */
+  public Set<String> getCounterColumnNames(String queryName, boolean rowSelectors) {
+    JSONObject query = findQueryConfig(queryName);
+    Set<String> result = new LinkedHashSet<>();
+    if (query == null) return result;
+    Object configured = query.get(rowSelectors ? "counter_rows" : "counter_columns");
+    if (configured == null) return result;
+    Iterable<?> names = rowSelectors ? ((JSONObject) configured).keySet() : (JSONArray) configured;
+    for (Object name : names) result.add(name.toString());
     return result;
   }
 

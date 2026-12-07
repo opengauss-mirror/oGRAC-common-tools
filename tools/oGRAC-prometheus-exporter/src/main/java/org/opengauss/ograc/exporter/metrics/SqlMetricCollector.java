@@ -73,6 +73,8 @@ public class SqlMetricCollector implements MetricCollector {
    * When null, numeric columns are inferred from {@link ResultSetMetaData}.
    */
   private int[] m_explicitValueJdbcIndices;
+  private final Set<String> counterResultColumns = new HashSet<>();
+  private final Map<String, Set<String>> counterResultRows = new HashMap<>();
   private final String[] staticNames;
   private final String[] sqlLabelCols;
   private final String[] valueCols;
@@ -151,6 +153,7 @@ public class SqlMetricCollector implements MetricCollector {
 
     if (valueCols.length > 0) {
       m_explicitValueJdbcIndices = resolveValueColumnIndicesUnique(metadata, columnCount, valueCols);
+      resolveCounterColumns(metadata, columnCount);
       Set<Integer> valueIdxSet = new HashSet<>();
       for (int v : m_explicitValueJdbcIndices) {
         valueIdxSet.add(v);
@@ -275,14 +278,47 @@ public class SqlMetricCollector implements MetricCollector {
 
   private static Integer findColumnIndex(ResultSetMetaData _meta, int _columnCount, String _wanted)
       throws SQLException {
+    Integer matched = null;
     for (int i = 1; i <= _columnCount; i++) {
       String label = _meta.getColumnLabel(i);
       String name = _meta.getColumnName(i);
       if (_wanted.equalsIgnoreCase(label) || _wanted.equalsIgnoreCase(name)) {
-        return i;
+        if (matched != null) {
+          throw new SQLException("Ambiguous result column '" + _wanted
+              + "' matches multiple columns; use unique SQL aliases", "42702");
+        }
+        matched = i;
       }
     }
-    return null;
+    return matched;
+  }
+
+  private void resolveCounterColumns(ResultSetMetaData metadata, int columnCount) throws SQLException {
+    counterResultColumns.clear();
+    counterResultRows.clear();
+    Set<Integer> values = new HashSet<>();
+    for (int index : m_explicitValueJdbcIndices) values.add(index);
+    Set<Integer> counters = new HashSet<>();
+    for (String name : m_config.getCounterColumnNames(queryName, false)) {
+      int index = counterColumnIndex(metadata, columnCount, name, values);
+      counters.add(index);
+      counterResultColumns.add(metricColumnName(metadata, index).toUpperCase(Locale.ROOT));
+    }
+    for (String name : m_config.getCounterColumnNames(queryName, true)) {
+      int index = counterColumnIndex(metadata, columnCount, name, values);
+      if (counters.contains(index)) throw new SQLException("counter_rows overlaps counter_columns: " + name);
+      String resultName = metricColumnName(metadata, index).toUpperCase(Locale.ROOT);
+      counterResultRows.computeIfAbsent(resultName, ignored -> new HashSet<>())
+          .addAll(m_config.getCounterRows(queryName, name));
+    }
+  }
+
+  private static int counterColumnIndex(ResultSetMetaData metadata, int count, String name,
+      Set<Integer> values) throws SQLException {
+    Integer index = findColumnIndex(metadata, count, name);
+    if (index == null || !values.contains(index))
+      throw new SQLException("Counter column must resolve to an explicit value_columns result column: " + name);
+    return index;
   }
 
   /** Resolves {@code value_columns} to unique 1-based JDBC indices, preserving first-seen order. */
@@ -359,7 +395,10 @@ public class SqlMetricCollector implements MetricCollector {
     }
     m_logger.printfln_verbose("registering SQL metric: %s", _gaugeName);
     SqlSnapshotMetric ret = new SqlSnapshotMetric(_gaugeName, _help, m_promLabelNames,
-        m_config.isCounterColumn(queryName, column), m_config.getCounterRows(queryName, column));
+        m_explicitValueJdbcIndices == null ? m_config.isCounterColumn(queryName, column)
+            : counterResultColumns.contains(column.toUpperCase(Locale.ROOT)),
+        m_explicitValueJdbcIndices == null ? m_config.getCounterRows(queryName, column)
+            : counterResultRows.getOrDefault(column.toUpperCase(Locale.ROOT), java.util.Collections.emptySet()));
     ret.register(m_registry);
     m_gauges.put(_gaugeName, ret);
     return ret;
@@ -393,6 +432,7 @@ public class SqlMetricCollector implements MetricCollector {
       boolean succeeded = false;
       boolean previousInitialized = initialized;
       Set<String> previousNames = new HashSet<>(m_gauges.keySet());
+      Set<String> currentNames = new HashSet<>();
       stagedValues = new java.util.ArrayList<>();
       try {
         QueryDeadline deadline = new QueryDeadline(m_connMan.getConnection(), timeoutSeconds);
@@ -404,11 +444,20 @@ public class SqlMetricCollector implements MetricCollector {
               s.executeQuery(stmt);
             }
           }
-          collectResult(deadline, stage);
+          collectResult(deadline, stage, currentNames);
         } catch (SQLException e) {
           throw deadline.translate(e);
         }
+        // Publish only after the entire JDBC result has been read successfully.
+        // Rebuild each metric so labels absent from this result disappear as well.
+        m_gauges.values().forEach(SqlSnapshotMetric::beginReplacement);
         stagedValues.forEach(Runnable::run);
+        m_gauges.values().forEach(SqlSnapshotMetric::commitReplacement);
+        if (m_isMultiRow && !m_sqlRowLabelMode) {
+          for (String name : new HashSet<>(m_gauges.keySet())) {
+            if (!currentNames.contains(name)) m_registry.unregister(m_gauges.remove(name));
+          }
+        }
         succeeded = stage.invalidSamples == 0;
         if (succeeded) {
           m_lastSuccessTs = System.currentTimeMillis();
@@ -421,7 +470,12 @@ public class SqlMetricCollector implements MetricCollector {
               logValue(targetId), logValue(queryName), stage.invalidSamples, elapsedMillis(started));
         }
       } catch (Exception e) {
+        m_gauges.values().forEach(SqlSnapshotMetric::discardReplacement);
         if (!stopped) {
+          if ("42702".equals(sqlState(e))) {
+            m_logger.printfln_err("Ambiguous result column target=%s query=%s; use unique SQL aliases",
+                logValue(targetId), logValue(queryName));
+          }
           m_logger.printfln_err(
               "Collection failed target=%s query=%s stage=%s elapsed_ms=%d error_type=%s sql_state=%s",
               logValue(targetId), logValue(queryName), stage.name, elapsedMillis(started),
@@ -447,7 +501,8 @@ public class SqlMetricCollector implements MetricCollector {
     }
   }
 
-  private void collectResult(QueryDeadline deadline, CollectionStage stage) throws SQLException, IOException {
+  private void collectResult(QueryDeadline deadline, CollectionStage stage, Set<String> currentNames)
+      throws SQLException, IOException {
     stage.name = "prepare";
     PreparedStatement statement = getStatement();
     deadline.applyTo(statement);
@@ -525,6 +580,7 @@ public class SqlMetricCollector implements MetricCollector {
                 continue;
               }
               String gaugeName = getGaugeName(columnName, multiRowName);
+              currentNames.add(gaugeName);
               gauge = getGauge(gaugeName, columnName, columnName);
             } else {
               if (!isValueColumnIndex(meta, i)) {
@@ -541,7 +597,7 @@ public class SqlMetricCollector implements MetricCollector {
               continue;
             }
 
-            writeSample(gauge, columnName, m_staticLabelValues, value, stage);
+            stageSample(gauge, columnName, m_staticLabelValues, value, stage);
           }
           if (!m_scanAllRows) {
             break;

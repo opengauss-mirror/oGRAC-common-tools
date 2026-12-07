@@ -7,13 +7,19 @@ import java.util.List;
 
 /** Exposes database-owned absolute values; never increments them on each scrape. */
 final class SqlSnapshotMetric extends Collector implements Collector.Describable {
-  private final Gauge snapshot;
+  private volatile Snapshot published;
+  private Snapshot replacement;
+  private final String[] labelNames;
+  private static final class Snapshot {
+    final Gauge gauge;
+    volatile boolean absent;
+    Snapshot(Gauge gauge, boolean absent) { this.gauge = gauge; this.absent = absent; }
+  }
   private final boolean counter;
   private final String name;
   private final String help;
   private final int nameLabelIndex;
   private final java.util.Set<String> counterRows;
-  private volatile boolean invalidUnlabelled;
 
   SqlSnapshotMetric(String name, String help, String[] labels, boolean counter,
       java.util.Set<String> counterRows) {
@@ -22,24 +28,40 @@ final class SqlSnapshotMetric extends Collector implements Collector.Describable
     this.counter = counter;
     this.counterRows = counterRows;
     this.nameLabelIndex = java.util.Arrays.asList(labels).indexOf("NAME");
-    snapshot = Gauge.build().name(name).help(help).labelNames(labels).create();
+    labelNames = labels.clone();
+    published = new Snapshot(newGauge(), true);
   }
 
+  private Gauge newGauge() {
+    return Gauge.build().name(name).help(help).labelNames(labelNames).create();
+  }
+
+  void beginReplacement() {
+    replacement = new Snapshot(newGauge(), labelNames.length == 0);
+  }
+
+  void commitReplacement() { published = replacement; replacement = null; }
+  void discardReplacement() { replacement = null; }
+  private Snapshot writable() { return replacement == null ? published : replacement; }
+
   void set(double value) {
+    Snapshot target = writable();
     if (invalid(value, counter)) {
-      invalidUnlabelled = true;
-      snapshot.clear();
+      target.absent = true;
+      target.gauge.clear();
       throw new InvalidSampleException();
     }
-    snapshot.set(value);
-    invalidUnlabelled = false;
+    target.gauge.set(value);
+    target.absent = false;
   }
 
   Child labels(String... values) {
+    Gauge snapshot = writable().gauge;
+    Snapshot target = writable();
     Gauge.Child child = snapshot.labels(values);
     boolean isCounter = counter || (nameLabelIndex >= 0
         && counterRows.contains(values[nameLabelIndex]));
-    return new Child(child, isCounter, values.clone());
+    return new Child(target, snapshot, child, isCounter, values.clone());
   }
 
   private static boolean invalid(double value, boolean isCounter) {
@@ -53,10 +75,14 @@ final class SqlSnapshotMetric extends Collector implements Collector.Describable
   }
 
   final class Child {
+    private final Snapshot target;
+    private final Gauge snapshot;
     private final Gauge.Child delegate;
     private final boolean counter;
     private final String[] labelValues;
-    Child(Gauge.Child delegate, boolean counter, String[] labelValues) {
+    Child(Snapshot target, Gauge snapshot, Gauge.Child delegate, boolean counter, String[] labelValues) {
+      this.target = target;
+      this.snapshot = snapshot;
       this.delegate = delegate;
       this.counter = counter;
       this.labelValues = labelValues;
@@ -67,15 +93,15 @@ final class SqlSnapshotMetric extends Collector implements Collector.Describable
         throw new InvalidSampleException();
       }
       delegate.set(value);
+      target.absent = false;
     }
   }
 
   public List<MetricFamilySamples> collect() {
+    Snapshot current = published;
+    Gauge snapshot = current.gauge;
     // Gauge.clear() recreates an unlabelled zero; do not expose it as a database reset.
-    if (invalidUnlabelled) {
-      return java.util.Collections.singletonList(new MetricFamilySamples(name, Type.COUNTER,
-          help, java.util.Collections.emptyList()));
-    }
+    if (current.absent) return describe();
     if (!counter && counterRows.isEmpty()) { return snapshot.collect(); }
     List<MetricFamilySamples.Sample> samples = new ArrayList<>();
     List<MetricFamilySamples.Sample> gauges = new ArrayList<>();

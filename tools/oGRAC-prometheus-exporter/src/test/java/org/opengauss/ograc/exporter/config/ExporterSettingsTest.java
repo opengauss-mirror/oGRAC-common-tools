@@ -58,8 +58,8 @@ public class ExporterSettingsTest {
     }
   }
 
-  @Test(expected = IllegalArgumentException.class)
-  public void rejectsCounterColumnOutsideValueColumns() throws Exception {
+  @Test
+  public void defersCounterColumnAliasMembershipToJdbcMetadata() throws Exception {
     parse("{\"queries\":[{\"name\":\"stats\",\"sql\":\"SELECT 1\","
         + "\"value_columns\":[\"VALUE\"],\"counter_columns\":[\"MISSING\"]}]}");
   }

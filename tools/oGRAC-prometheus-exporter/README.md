@@ -335,7 +335,7 @@ OGRAC_LUN_DISKS=/dev/mapper/mpatha,/dev/mapper/mpathb,/dev/mapper/mpathc,/dev/ma
 
 混合列同时导出原 Gauge 和选中 NAME 对应的
 `<原指标名>_counter_total` Counter；不要把两者相加。未选中的行不会生成 Counter。
-`counter_rows` 的列名必须大写，且不能与 `counter_columns` 重复。
+`counter_rows` 的列名必须大写，且不能与 `counter_columns` 指向同一结果列。数值列和 Counter 配置可引用原列名或 SQL 别名；是否对应同一数值列在采集时根据结果列信息校验，名称匹配多个结果列时报错，`--check-config` 不连接数据库验证该对应关系。
 Counter 导出数据库累计值，数据库重启后允许归零。出现负值或非有限值时，移除异常样本，其余合法样本继续导出，本轮 `ograc_query_success=0`。
 
 默认配置已将检查点的累计次数与耗时、等待事件的累计次数与耗时、Latch 的累计事件次数、等待统计的累计次数与耗时配置为 Counter，
