@@ -58,8 +58,8 @@ public class ExporterSettingsTest {
     }
   }
 
-  @Test(expected = IllegalArgumentException.class)
-  public void rejectsCounterColumnOutsideValueColumns() throws Exception {
+  @Test
+  public void defersCounterColumnAliasMembershipToJdbcMetadata() throws Exception {
     parse("{\"queries\":[{\"name\":\"stats\",\"sql\":\"SELECT 1\","
         + "\"value_columns\":[\"VALUE\"],\"counter_columns\":[\"MISSING\"]}]}");
   }
@@ -81,6 +81,24 @@ public class ExporterSettingsTest {
     assertEquals(3, queries.get(1).getTimeoutSeconds());
     assertEquals(0, queries.get(2).getTimeoutSeconds());
     assertEquals(5, parse("{\"queries\":[{\"sql\":\"SELECT 1\"}]}").get(0).getTimeoutSeconds());
+  }
+
+  @Test
+  public void intervalDefaultsToSixtySecondsAndValidatesRange() throws Exception {
+    assertEquals(60L, parse("{\"queries\":[{\"sql\":\"SELECT 1\"}]}").get(0).getInterval());
+    for (long value : new long[] { 1, 60, 300, 86400 }) {
+      assertEquals(value, parse("{\"queries\":[{\"sql\":\"SELECT 1\",\"interval\":"
+          + value + "}]}").get(0).getInterval());
+    }
+    for (String value : new String[] { "0", "-1", "86401", "2147483647", "9223372036854775807",
+        "null", "1.5", "\"60\"", "true", "[]", "{}" }) {
+      try {
+        parse("{\"queries\":[{\"name\":\"probe\",\"sql\":\"SELECT 1\",\"interval\":" + value + "}]}");
+        org.junit.Assert.fail("Expected invalid interval: " + value);
+      } catch (IllegalArgumentException expected) {
+        assertTrue(expected.getMessage().contains("query probe: interval must be an integer between 1 and 86400"));
+      }
+    }
   }
 
   @Test(expected = IllegalArgumentException.class)

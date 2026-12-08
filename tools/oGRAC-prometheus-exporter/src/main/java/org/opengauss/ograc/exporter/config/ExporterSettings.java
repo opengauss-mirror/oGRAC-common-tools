@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
@@ -29,6 +30,8 @@ import com.github.theprez.jcmdutils.StringUtils;
 public class ExporterSettings {
 
   public static final int DEFAULT_PORT = 9853;
+  private static final long DEFAULT_INTERVAL_SECONDS = 60;
+  private static final long MAX_INTERVAL_SECONDS = 86400;
   private static final int DEFAULT_QUERY_TIMEOUT_SECONDS = 5;
   private static final int MAX_QUERY_TIMEOUT_SECONDS = Integer.MAX_VALUE / 1000;
   public static final String DEFAULT_DRIVER_CLASS = "org.opengauss.Driver";
@@ -308,11 +311,6 @@ public class ExporterSettings {
         m_logger.printfln_err("No SQL found for query in config file %s", m_file.getAbsolutePath());
         continue;
       }
-      Object intervalObj = query.get("interval");
-      if (null == intervalObj) {
-        m_logger.printfln_verbose("INFO: No interval found for query '%s' in config file %s", sql, m_file.getAbsolutePath());
-        intervalObj = (long)Integer.MAX_VALUE;
-      }
       boolean isIncludeHostname = false;
       Object isIncludeHostnameVal = query.get("include_hostname");
       if(null != isIncludeHostnameVal) {
@@ -330,7 +328,7 @@ public class ExporterSettings {
         uniqueName = name + "#" + suffix;
       }
 
-      final long interval = (long) intervalObj;
+      final long interval = intervalSeconds(query, uniqueName);
       LabelArrays labels = buildQueryLabels(query);
       String[] sqlLabelCols = parseSqlLabelColumns(query);
       String[] valueCols = parseValueColumns(query);
@@ -393,7 +391,7 @@ public class ExporterSettings {
     Set<String> counters = new HashSet<>();
     if (columns != null) {
       for (Object column : (JSONArray) columns) {
-        if (!(column instanceof String) || !numeric.contains(column.toString().toUpperCase(Locale.ROOT))) {
+        if (!(column instanceof String) || column.toString().trim().isEmpty() || numeric.isEmpty()) {
           throw new IllegalArgumentException("counter_columns must reference explicit value_columns: " + name);
         }
         counters.add(column.toString().toUpperCase(Locale.ROOT));
@@ -404,7 +402,8 @@ public class ExporterSettings {
       if (!hasName) { throw new IllegalArgumentException("counter_rows requires a NAME label: " + name); }
       for (Object key : ((JSONObject) rows).keySet()) {
         Object entries = ((JSONObject) rows).get(key);
-        if (!(key instanceof String) || !numeric.contains(key) || counters.contains(key)
+        if (!(key instanceof String) || key.toString().trim().isEmpty() || numeric.isEmpty()
+            || !key.equals(key.toString().toUpperCase(Locale.ROOT)) || counters.contains(key)
             || !(entries instanceof JSONArray)) {
           throw new IllegalArgumentException("counter_rows must map uppercase value_columns to arrays: " + name);
         }
@@ -436,6 +435,18 @@ public class ExporterSettings {
     return result;
   }
 
+  /** Column membership is resolved against JDBC metadata, which also supplies SQL aliases. */
+  public Set<String> getCounterColumnNames(String queryName, boolean rowSelectors) {
+    JSONObject query = findQueryConfig(queryName);
+    Set<String> result = new LinkedHashSet<>();
+    if (query == null) return result;
+    Object configured = query.get(rowSelectors ? "counter_rows" : "counter_columns");
+    if (configured == null) return result;
+    Iterable<?> names = rowSelectors ? ((JSONObject) configured).keySet() : (JSONArray) configured;
+    for (Object name : names) result.add(name.toString());
+    return result;
+  }
+
   public int getCollectionParallelism() { return boundedSetting("collection_parallelism", 4, 16); }
   public int getCollectionQueueCapacity() { return COLLECTION_QUEUE_CAPACITY; }
   public int getRefreshWaitSeconds() { return REFRESH_WAIT_SECONDS; }
@@ -464,6 +475,16 @@ public class ExporterSettings {
     if (!(value instanceof Long) || (Long) value < 1 || (Long) value > maximum)
       throw new IllegalArgumentException(key + " must be an integer between 1 and " + maximum);
     return ((Long) value).intValue();
+  }
+
+  private static long intervalSeconds(JSONObject query, String name) {
+    if (!query.containsKey("interval")) return DEFAULT_INTERVAL_SECONDS;
+    Object value = query.get("interval");
+    if (!(value instanceof Long) || (Long) value < 1 || (Long) value > MAX_INTERVAL_SECONDS) {
+      throw new IllegalArgumentException("query " + name + ": interval must be an integer between 1 and "
+          + MAX_INTERVAL_SECONDS);
+    }
+    return (Long) value;
   }
 
   private static int timeoutSeconds(JSONObject config, int fallback, String scope) {

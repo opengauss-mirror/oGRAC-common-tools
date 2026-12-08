@@ -16,8 +16,11 @@ public final class CollectionScheduler implements AutoCloseable {
     long nextRun;
     Future<?> pending;
     Entry(MetricCollector collector, long intervalSeconds) {
+      if (intervalSeconds < 1 || intervalSeconds > 86400) {
+        throw new IllegalArgumentException("interval must be an integer between 1 and 86400 seconds");
+      }
       this.collector = collector;
-      this.delay = TimeUnit.SECONDS.toMillis(Math.max(1, intervalSeconds));
+      this.delay = TimeUnit.SECONDS.toMillis(intervalSeconds);
     }
   }
 

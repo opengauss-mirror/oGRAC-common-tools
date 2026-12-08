@@ -3743,7 +3743,7 @@
               }
             ]
           },
-          "unit": "ms"
+          "unit": "µs"
         },
         "overrides": []
       },
@@ -3775,7 +3775,7 @@
         {
           "datasource": "prometheus-ograc",
           "exemplar": true,
-          "expr": "(rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_SYN_META_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "expr": "DSS_TIME_STATS__PREAD_SYN_META_WAIT_TIME{instance=\"$instance\"} / (DSS_TIME_STATS__PREAD_SYN_META_WAIT_COUNT{instance=\"$instance\"} > 0)",
           "format": "time_series",
           "interval": "",
           "legendFormat": "Pread 同步元数据等待",
@@ -3784,7 +3784,7 @@
         {
           "datasource": "prometheus-ograc",
           "exemplar": true,
-          "expr": "(rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_SYN_META_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "expr": "DSS_TIME_STATS__PWRITE_SYN_META_WAIT_TIME{instance=\"$instance\"} / (DSS_TIME_STATS__PWRITE_SYN_META_WAIT_COUNT{instance=\"$instance\"} > 0)",
           "format": "time_series",
           "interval": "",
           "legendFormat": "Pwrite 同步元数据等待",
@@ -3793,7 +3793,7 @@
         {
           "datasource": "prometheus-ograc",
           "exemplar": true,
-          "expr": "(rate(DSS_TIME_STATS__LOCK_VG_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LOCK_VG_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "expr": "DSS_TIME_STATS__LOCK_VG_WAIT_TIME{instance=\"$instance\"} / (DSS_TIME_STATS__LOCK_VG_WAIT_COUNT{instance=\"$instance\"} > 0)",
           "format": "time_series",
           "interval": "",
           "legendFormat": "Volume Group 锁等待",
@@ -3802,7 +3802,7 @@
         {
           "datasource": "prometheus-ograc",
           "exemplar": true,
-          "expr": "(rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_TIME{instance=\"$instance\"}[5m])) / clamp_min((rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT{instance=\"$instance\"}[5m])), 1)",
+          "expr": "DSS_TIME_STATS__LATCH_CONTEXT_WAIT_TIME{instance=\"$instance\"} / (DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT{instance=\"$instance\"} > 0)",
           "format": "time_series",
           "interval": "",
           "legendFormat": "Latch 上下文等待",
@@ -3810,7 +3810,8 @@
         }
       ],
       "title": "DSS 元数据同步与锁等待",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "使用同次采集的耗时除以次数；次数为 0 时不显示。"
     },
     {
       "datasource": "prometheus-ograc",
@@ -3860,7 +3861,7 @@
               }
             ]
           },
-          "unit": "ops"
+          "unit": "short"
         },
         "overrides": []
       },
@@ -3889,44 +3890,45 @@
       "pluginVersion": "10.2.3",
       "targets": [
         {
-          "expr": "(rate(DSS_TIME_STATS__PREAD_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PREAD_WAIT_COUNT{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "pread",
           "refId": "A"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PWRITE_WAIT_COUNT{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "pwrite",
           "refId": "B"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__FOPEN_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__FOPEN_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__FOPEN_WAIT_COUNT{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "fopen",
           "refId": "C"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__STAT_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__STAT_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__STAT_WAIT_COUNT{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "stat",
           "refId": "D"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LOCK_VG_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__LOCK_VG_WAIT_COUNT{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "lock vg",
           "refId": "E"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__LATCH_CONTEXT_WAIT_COUNT{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "latch context",
           "refId": "F"
         }
       ],
-      "title": "DSS IO 等待次数",
-      "type": "timeseries"
+      "title": "DSS IO 等待次数（采集区间增量）",
+      "type": "timeseries",
+      "description": "显示本次采集读取的 DSS 读清增量。"
     },
     {
       "datasource": "prometheus-ograc",
@@ -4005,32 +4007,33 @@
       "pluginVersion": "10.2.3",
       "targets": [
         {
-          "expr": "(rate(DSS_TIME_STATS__PREAD_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PREAD_WAIT_TIME{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "pread 等待时间",
           "refId": "A"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__PWRITE_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PWRITE_WAIT_TIME{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "pwrite 等待时间",
           "refId": "B"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PREAD_DISK_WAIT_TIME{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "pread 磁盘等待时间",
           "refId": "C"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__PWRITE_DISK_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_DISK_WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PWRITE_DISK_WAIT_TIME{instance=\"$instance\"}",
           "format": "time_series",
           "legendFormat": "pwrite 磁盘等待时间",
           "refId": "D"
         }
       ],
-      "title": "DSS IO 等待时间",
-      "type": "timeseries"
+      "title": "DSS IO 等待时间（采集区间增量）",
+      "type": "timeseries",
+      "description": "显示本次采集读取的 DSS 读清增量。"
     },
     {
       "datasource": "prometheus-ograc",
@@ -4109,26 +4112,27 @@
       "pluginVersion": "10.2.3",
       "targets": [
         {
-          "expr": "(rate(DSS_TIME_STATS__PREAD_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_TIME{instance=\"$instance\"}[5m])) / (rate(DSS_TIME_STATS__PREAD_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PREAD_WAIT_TIME{instance=\"$instance\"} / (DSS_TIME_STATS__PREAD_WAIT_COUNT{instance=\"$instance\"} > 0)",
           "format": "time_series",
           "legendFormat": "pread 平均延迟",
           "refId": "A"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__PWRITE_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_TIME{instance=\"$instance\"}[5m])) / (rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PWRITE_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PWRITE_WAIT_TIME{instance=\"$instance\"} / (DSS_TIME_STATS__PWRITE_WAIT_COUNT{instance=\"$instance\"} > 0)",
           "format": "time_series",
           "legendFormat": "pwrite 平均延迟",
           "refId": "B"
         },
         {
-          "expr": "(rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_DISK_WAIT_TIME{instance=\"$instance\"}[5m])) / (rate(DSS_TIME_STATS__PREAD_DISK_WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(DSS_TIME_STATS__PREAD_DISK_WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "DSS_TIME_STATS__PREAD_DISK_WAIT_TIME{instance=\"$instance\"} / (DSS_TIME_STATS__PREAD_DISK_WAIT_COUNT{instance=\"$instance\"} > 0)",
           "format": "time_series",
           "legendFormat": "pread 磁盘平均延迟",
           "refId": "C"
         }
       ],
       "title": "DSS IO 平均延迟",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "使用同次采集的耗时除以次数；次数为 0 时不显示。"
     },
     {
       "id": 950,
@@ -4325,7 +4329,7 @@
     },
     {
       "id": 956,
-      "title": "DRC 本地锁资源明细（按类型）",
+      "title": "DRC 本地锁资源汇总（按类型、状态与模式）",
       "type": "table",
       "datasource": "prometheus-ograc",
       "gridPos": {
@@ -4339,22 +4343,6 @@
           "refId": "A",
           "datasource": "prometheus-ograc",
           "expr": "1 * DRC_LOCAL_LOCK_INFO__COUNT{instance=\"$instance\"}",
-          "range": false,
-          "format": "table",
-          "instant": true
-        },
-        {
-          "refId": "B",
-          "datasource": "prometheus-ograc",
-          "expr": "1 * DRC_LOCAL_LOCK_INFO__IS_LOCKED{instance=\"$instance\"}",
-          "range": false,
-          "format": "table",
-          "instant": true
-        },
-        {
-          "refId": "C",
-          "datasource": "prometheus-ograc",
-          "expr": "1 * DRC_LOCAL_LOCK_INFO__LOCK_MODE{instance=\"$instance\"}",
           "range": false,
           "format": "table",
           "instant": true
@@ -4376,16 +4364,15 @@
             },
             "renameByName": {
               "Value #A": "COUNT",
-              "Value": "COUNT",
-              "Value #B": "IS_LOCKED",
-              "Value #C": "LOCK_MODE"
+              "Value": "COUNT"
             }
           }
         }
       ],
       "options": {
         "showHeader": true
-      }
+      },
+      "description": "按类型、锁状态、锁模式汇总 COUNT。"
     },
     {
       "id": 957,
@@ -4601,8 +4588,9 @@
           "refId": "A"
         }
       ],
-      "title": "Buffer Wait 等待时间趋势",
-      "type": "timeseries"
+      "title": "Buffer Wait 等待次数速率",
+      "type": "timeseries",
+      "description": "按 CLASS 展示累计等待次数 COUNT 的每秒速率，单位为次/秒；不是等待时长。累计等待耗时另由 WAIT_STATS__TIME_total 导出。"
     },
     {
       "datasource": "prometheus-ograc",
@@ -4654,7 +4642,8 @@
                 "color": "green"
               }
             ]
-          }
+          },
+          "unit": "ops"
         },
         "overrides": []
       },
@@ -4718,18 +4707,19 @@
         {
           "datasource": "prometheus-ograc",
           "exemplar": true,
-          "expr": "(rate(LATCH_STATS__WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(LATCH_STATS__WAIT_TIME{instance=\"$instance\"}[5m]))",
+          "expr": "(rate(LATCH_STATS__SLEEPS_total{instance=\"$instance\"}[5m]) or rate(LATCH_STATS__WAIT_TIME_total{instance=\"$instance\"}[5m]) or rate(LATCH_STATS__WAIT_TIME{instance=\"$instance\"}[5m]))",
           "format": "time_series",
           "hide": false,
           "instant": false,
           "interval": "",
-          "legendFormat": "{{NAME}} wait_time/s",
+          "legendFormat": "{{NAME}} sleeps/s",
           "refId": "D",
           "step": 20
         }
       ],
       "title": "Latch 统计信息",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "WAIT_TIME 源字段为累计睡眠次数，对外命名 SLEEPS，按次/秒展示。"
     },
     {
       "datasource": "prometheus-ograc",
@@ -6294,14 +6284,15 @@
       "pluginVersion": "10.2.3",
       "targets": [
         {
-          "expr": "(CKPT_STATUS__WAIT_COUNT_total{instance=\"$instance\"} or CKPT_STATUS__WAIT_COUNT{instance=\"$instance\"})",
+          "expr": "(max without (TYPE) (CKPT_STATUS__WAIT_COUNT_total{instance=\"$instance\"}) or max without (TYPE) (CKPT_STATUS__WAIT_COUNT{instance=\"$instance\"}))",
           "format": "time_series",
-          "legendFormat": "{{TYPE}}",
+          "legendFormat": "全局等待次数",
           "refId": "A"
         }
       ],
-      "title": "检查点等待次数",
-      "type": "timeseries"
+      "title": "检查点全局等待次数",
+      "type": "timeseries",
+      "description": "WAIT_COUNT 为全局累计值，按 TYPE 取最大值去重，不求和。"
     },
     {
       "datasource": "prometheus-ograc",
@@ -6466,18 +6457,19 @@
         {
           "datasource": "prometheus-ograc",
           "exemplar": true,
-          "expr": "(rate(CKPT_STATUS__WAIT_COUNT_total{instance=\"$instance\"}[5m]) or rate(CKPT_STATUS__WAIT_COUNT{instance=\"$instance\"}[5m]))",
+          "expr": "(max without (TYPE) (rate(CKPT_STATUS__WAIT_COUNT_total{instance=\"$instance\"}[5m])) or max without (TYPE) (rate(CKPT_STATUS__WAIT_COUNT{instance=\"$instance\"}[5m])))",
           "format": "time_series",
           "hide": false,
           "instant": false,
           "interval": "",
-          "legendFormat": "{{TYPE}} wait_count/s",
+          "legendFormat": "全局 waits/s",
           "refId": "C",
           "step": 20
         }
       ],
       "title": "检查点队列状态",
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "WAIT_COUNT 为全局累计值，按 TYPE 取最大值去重，不求和。"
     },
     {
       "collapsed": false,
