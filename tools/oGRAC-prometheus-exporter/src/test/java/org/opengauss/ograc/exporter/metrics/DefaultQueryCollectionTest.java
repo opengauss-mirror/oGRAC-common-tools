@@ -20,7 +20,7 @@ import org.opengauss.ograc.exporter.db.JdbcConnectionProvider;
 import static org.junit.Assert.*;
 
 public class DefaultQueryCollectionTest {
-  @Test public void lockSnapshotRemovesDisappearedGroupsButSurvivesQueryFailure() throws Exception {
+  @Test public void lockSnapshotRemovesDisappearedGroupsAndFailedQuerySamples() throws Exception {
     try (Fixture f = new Fixture("DRC_LOCAL_LOCK_INFO")) {
       f.sql.execute("CREATE TABLE DV_DRC_LOCAL_LOCK_INFO(DRID_TYPE VARCHAR, IS_LOCKED INT, LOCK_MODE INT, COUNT BIGINT)");
       f.sql.execute("INSERT INTO DV_DRC_LOCAL_LOCK_INFO VALUES ('PROFILE',0,2,3),('PROFILE',0,2,4),('DDL',0,1,5)");
@@ -35,7 +35,7 @@ public class DefaultQueryCollectionTest {
       f.sql.execute("ALTER TABLE DV_DRC_LOCAL_LOCK_INFO RENAME TO SAVED_LOCKS");
       f.collector.collectWithin(-1);
       assertEquals(0, f.registry.getSampleValue("ograc_query_success", new String[]{"query"}, new String[]{"DRC_LOCAL_LOCK_INFO"}), 0);
-      assertEquals(7, f.value(metric, labels, "PROFILE", "0", "0"), 0);
+      assertNull(f.value(metric, labels, "PROFILE", "0", "0"));
       f.sql.execute("ALTER TABLE SAVED_LOCKS RENAME TO DV_DRC_LOCAL_LOCK_INFO");
       f.sql.execute("DELETE FROM DV_DRC_LOCAL_LOCK_INFO");
       f.collect();

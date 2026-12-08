@@ -5473,7 +5473,7 @@
           "refId": "A"
         },
         {
-          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo write time\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m]))) / (rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo writes\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m])))",
+          "expr": "(rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo write time\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo write time\", instance=\"$instance\"}[5m]))) / ignoring (NAME) ((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=\"redo writes\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=\"redo writes\", instance=\"$instance\"}[5m]))) > 0)",
           "format": "time_series",
           "legendFormat": "平均每次写入耗时",
           "refId": "B"
@@ -5922,7 +5922,7 @@
         {
           "datasource": "prometheus-ograc",
           "exemplar": true,
-          "expr": "((sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m])))) or vector(0)) / clamp_min((sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m])))) or vector(0)), 1)) * 100",
+          "expr": "((sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i).*sort.*disk.*\", instance=\"$instance\"}[5m])))) or vector(0)) / (sum((rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) or (rate(SESSION_GLOBAL_STATUS__VALUE{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m]) unless on() rate(SESSION_GLOBAL_STATUS__VALUE_counter_total{NAME=~\"(?i)^sorts$|.*sort.*count.*\", instance=\"$instance\"}[5m])))) > 0)) * 100",
           "format": "time_series",
           "hide": false,
           "instant": false,

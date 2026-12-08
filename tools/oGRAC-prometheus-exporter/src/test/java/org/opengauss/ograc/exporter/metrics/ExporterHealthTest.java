@@ -11,12 +11,14 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import com.github.theprez.jcmdutils.AppLogger;
 import io.prometheus.client.CollectorRegistry;
+import io.prometheus.client.Gauge;
 import org.junit.Test;
 import org.opengauss.ograc.exporter.config.ExporterSettings;
 import org.opengauss.ograc.exporter.db.JdbcConnectionProvider;
 import org.opengauss.ograc.exporter.db.ConnectionRetryPolicy;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 public class ExporterHealthTest {
@@ -25,6 +27,7 @@ public class ExporterHealthTest {
     AppLogger logger = AppLogger.getSingleton(false);
     CollectorRegistry registry = new CollectorRegistry();
     ExporterHealth health = new ExporterHealth(registry);
+    Gauge.build().name("unrelated_value").help("Other query").register(registry).set(7);
     String jdbc = "jdbc:h2:mem:exporter_health";
     Path config = Files.createTempFile("ograc-exporter-health", ".json");
     JdbcConnectionProvider probe = null;
@@ -74,6 +77,8 @@ public class ExporterHealthTest {
         assertEquals(0.0, sample(registry, "ograc_query_success"), 0.0);
         assertEquals(lastSuccess, sample(registry, "ograc_query_last_success_timestamp_seconds"), 0.0);
         assertEquals(1.0, registry.getSampleValue("ograc_db_up"), 0.0);
+        assertNull(registry.getSampleValue("STATS__COUNTER"));
+        assertEquals(7.0, registry.getSampleValue("unrelated_value"), 0.0);
 
         statement.execute("CREATE TABLE TEST_STATS (COUNTER INT)");
         statement.execute("INSERT INTO TEST_STATS VALUES (43)");

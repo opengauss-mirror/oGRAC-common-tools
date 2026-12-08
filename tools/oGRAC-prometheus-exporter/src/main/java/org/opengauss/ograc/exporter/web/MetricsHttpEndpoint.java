@@ -38,7 +38,7 @@ public class MetricsHttpEndpoint {
       new org.opengauss.ograc.exporter.metrics.CollectionScheduler(4, 128);
   private boolean ownsScheduler = true;
   private int refreshWaitSeconds = 10;
-  public void useScheduler(org.opengauss.ograc.exporter.metrics.CollectionScheduler shared, int waitSeconds) {
+  public synchronized void useScheduler(org.opengauss.ograc.exporter.metrics.CollectionScheduler shared, int waitSeconds) {
     if (ownsScheduler) scheduler.close();
     scheduler = shared; ownsScheduler = false; refreshWaitSeconds = waitSeconds;
   }
@@ -106,6 +106,7 @@ public class MetricsHttpEndpoint {
 
   private void addMetricsRoutes(ServletContextHandler context, CollectorRegistry registry,
       List<? extends MetricCollector> collectors, String metricsPath, String refreshPath) {
+    collectors.forEach(scheduler::addOnDemand);
     MetricsServlet metricsServlet = new MetricsServlet(registry);
     context.addServlet(new ServletHolder(metricsServlet), metricsPath);
     context.addServlet(refreshingServlet(metricsServlet, collectors), refreshPath);
@@ -129,12 +130,20 @@ public class MetricsHttpEndpoint {
     String reload() throws Exception;
   }
 
-  public void replaceTargets(List<Target> targets) {
+  public synchronized void replaceTargets(List<Target> targets) {
     Map<String, Target> next = new LinkedHashMap<>();
     for (Target target : targets) {
       if (next.put(target.id, target) != null) {
         throw new IllegalArgumentException("Duplicate endpoint target: " + target.id);
       }
+    }
+    if (ownsScheduler) {
+      java.util.Set<MetricCollector> retained = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+      next.values().forEach(target -> retained.addAll(target.collectors));
+      targetsById.values().forEach(target -> target.collectors.forEach(collector -> {
+        if (!retained.contains(collector)) scheduler.remove(collector);
+      }));
+      retained.forEach(scheduler::addOnDemand);
     }
     targetsById = Collections.unmodifiableMap(next);
     if (!multiTarget) {
@@ -161,7 +170,8 @@ public class MetricsHttpEndpoint {
   }
 
   private void refreshCollectors(List<? extends MetricCollector> collectors) throws IOException {
-    if (ownsScheduler) for (MetricCollector collector : collectors) scheduler.add(collector, Integer.MAX_VALUE);
+    // Registration belongs to route/target updates: an older HTTP request must
+    // never re-register a collector removed by replaceTargets().
     try {
       scheduler.refresh(collectors, 5000, refreshWaitSeconds * 1000L);
     } catch (InterruptedException e) {

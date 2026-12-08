@@ -64,8 +64,8 @@ public class ExporterSettingsTest {
         + "\"value_columns\":[\"VALUE\"],\"counter_columns\":[\"MISSING\"]}]}");
   }
 
-  @Test(expected = IllegalArgumentException.class)
-  public void rejectsMixedCounterWithoutNameLabel() throws Exception {
+  @Test
+  public void defersMixedCounterNameLabelValidationToJdbcMetadata() throws Exception {
     parse("{\"queries\":[{\"name\":\"stats\",\"sql\":\"SELECT 1\","
         + "\"value_columns\":[\"VALUE\"],\"counter_rows\":{\"VALUE\":[\"commits\"]}}]}");
   }

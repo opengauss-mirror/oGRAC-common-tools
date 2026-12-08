@@ -15,7 +15,7 @@ import org.opengauss.ograc.exporter.db.JdbcConnectionProvider;
 import static org.junit.Assert.*;
 
 public class LegacyMultiRowCollectionTest {
-  @Test public void disappearingNamesAreUnregisteredAndFailuresKeepPreviousMetrics() throws Exception {
+  @Test public void disappearingNamesAndFailedQueriesAreUnregistered() throws Exception {
     Path config = Files.createTempFile("legacy-multi-row", ".json");
     JdbcConnectionProvider provider = null;
     String jdbc = "jdbc:h2:mem:legacy_names";
@@ -51,8 +51,8 @@ public class LegacyMultiRowCollectionTest {
       }
       sql.execute("ALTER TABLE STATS RENAME TO SAVED_STATS");
       collector.collectWithin(-1);
-      assertEquals(1, cached.size());
-      assertEquals(11, registry.getSampleValue("LEGACY__ROW11__USED"), 0);
+      assertEquals(0, cached.size());
+      assertNull(registry.getSampleValue("LEGACY__ROW11__USED"));
       assertEquals(0, registry.getSampleValue("ograc_query_success", new String[]{"query"}, new String[]{"LEGACY"}), 0);
       sql.execute("ALTER TABLE SAVED_STATS RENAME TO STATS");
       sql.execute("DELETE FROM STATS");
