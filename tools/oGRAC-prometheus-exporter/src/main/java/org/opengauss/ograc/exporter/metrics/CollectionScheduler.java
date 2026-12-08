@@ -15,6 +15,10 @@ public final class CollectionScheduler implements AutoCloseable {
     final long delay;
     long nextRun;
     Future<?> pending;
+    Entry(MetricCollector collector) {
+      this.collector = collector;
+      this.delay = 0; // On-demand only; never submitted by tick().
+    }
     Entry(MetricCollector collector, long intervalSeconds) {
       if (intervalSeconds < 1 || intervalSeconds > 86400) {
         throw new IllegalArgumentException("interval must be an integer between 1 and 86400 seconds");
@@ -46,6 +50,11 @@ public final class CollectionScheduler implements AutoCloseable {
     entries.removeIf(entry -> entry.collector == collector);
   }
 
+  public synchronized void addOnDemand(MetricCollector collector) {
+    for (Entry entry : entries) if (entry.collector == collector) return;
+    entries.add(new Entry(collector));
+  }
+
   public void start() {
     timer.scheduleWithFixedDelay(this::tick, 0, 100, TimeUnit.MILLISECONDS);
   }
@@ -53,7 +62,7 @@ public final class CollectionScheduler implements AutoCloseable {
   private synchronized void tick() {
     long now = System.currentTimeMillis();
     for (Entry entry : entries) {
-      if (now >= entry.nextRun) submit(entry, -1);
+      if (entry.delay > 0 && now >= entry.nextRun) submit(entry, -1);
     }
   }
 

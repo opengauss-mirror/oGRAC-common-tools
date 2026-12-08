@@ -55,10 +55,10 @@ public class PartialCollectionTest {
       collector.collectWithin(-1);
       assertEquals(21, sample(registry, "STATS__WAIT_TIME_total", "NAME", "PAGE"), 0);
       assertEquals(1, sample(registry, "ograc_query_success", "query", "STATS"), 0);
-      // SQL failure retains the last successfully read values and marks query health failed.
+      // SQL failure removes business samples while retaining health metrics.
       statement.execute("DROP TABLE STATS");
       collector.collectWithin(-1);
-      assertEquals(11, sample(registry, "STATS__GETS_total", "NAME", "PAGE"), 0);
+      assertNull(sample(registry, "STATS__GETS_total", "NAME", "PAGE"));
       assertEquals(0, sample(registry, "ograc_query_success", "query", "STATS"), 0);
     } finally {
       if (provider != null) { provider.discardConnection(); }

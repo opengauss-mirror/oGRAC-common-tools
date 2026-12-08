@@ -174,7 +174,17 @@ public class OgracExporterApplication {
 
   private int validateSettings(String targetId, ExporterSettings settings) throws Exception {
     String driverClass = settings.getDriverClass();
-    Class.forName(driverClass, false, OgracExporterApplication.class.getClassLoader());
+    Class<?> driverType = Class.forName(driverClass, false, OgracExporterApplication.class.getClassLoader());
+    if (!java.sql.Driver.class.isAssignableFrom(driverType)
+        || driverType.isInterface() || java.lang.reflect.Modifier.isAbstract(driverType.getModifiers())
+        || !java.lang.reflect.Modifier.isPublic(driverType.getModifiers())) {
+      throw new IllegalArgumentException("driver_class must be a public concrete java.sql.Driver implementation");
+    }
+    try {
+      driverType.getConstructor();
+    } catch (NoSuchMethodException absent) {
+      throw new IllegalArgumentException("driver_class must have a public no-argument constructor");
+    }
     String jdbcUrl = settings.getDriverUrl();
     if (!jdbcUrl.startsWith("jdbc:")) {
       throw new IllegalArgumentException("Target " + targetId + " has an invalid jdbc_url");
@@ -186,6 +196,7 @@ public class OgracExporterApplication {
     settings.getSocketTimeoutSeconds();
     settings.getUsername();
     settings.getPassword();
+    settings.getHostNameForDisplay();
     return settings.getQueryDefinitions().size();
   }
 

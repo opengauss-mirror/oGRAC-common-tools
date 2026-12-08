@@ -9,6 +9,28 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class SqlSnapshotMetricTest {
+  @Test public void counterSuffixMatchesDeclaredFamilyAndRegistryReservations() throws Exception {
+    for (String name : new String[]{"reads", "reads_total", "reads_total_total", "_", "_total_total"}) {
+      CollectorRegistry registry = new CollectorRegistry();
+      SqlSnapshotMetric metric = new SqlSnapshotMetric(name, "Reads", new String[0],
+          true, Collections.emptySet());
+      metric.register(registry);
+      metric.set(10);
+      Collector.MetricFamilySamples family = metric.collect().get(0);
+      assertEquals(family.name + "_total", family.samples.get(0).name);
+      assertEquals(10, registry.getSampleValue(family.name + "_total"), 0);
+      StringWriter output = new StringWriter();
+      TextFormat.writeOpenMetrics100(output, registry.metricFamilySamples());
+      assertTrue(output.toString().contains("# TYPE " + family.name + " counter\n"));
+      try {
+        io.prometheus.client.Gauge.build().name(family.samples.get(0).name)
+            .help("Conflicting sample").register(registry);
+        fail("The actual sample name must be reserved");
+      } catch (IllegalArgumentException expected) { }
+      registry.unregister(metric);
+      assertNull(registry.getSampleValue(family.name + "_total"));
+    }
+  }
   @Test public void initialSnapshotHasNoSyntheticZeroButPublishesRealZero() {
     for (boolean counter : new boolean[]{false, true}) {
       SqlSnapshotMetric metric = new SqlSnapshotMetric("initial_value", "Value",
@@ -88,70 +110,26 @@ public class SqlSnapshotMetricTest {
     SqlSnapshotMetric metric = new SqlSnapshotMetric("mixed_value", "Stats",
         new String[] {"NAME"}, false, Collections.singleton("commits"));
     metric.register(registry);
-    metric.labels("commits").set(10);
     metric.labels("sessions").set(5);
-    try {
-      metric.labels("commits").set(Double.POSITIVE_INFINITY);
-      fail("Expected invalid counter rejection");
-    } catch (SqlSnapshotMetric.InvalidSampleException expected) {
-      assertNull(registry.getSampleValue("mixed_value_counter_total",
-          new String[] {"NAME"}, new String[] {"commits"}));
-      assertNull(registry.getSampleValue("mixed_value",
-          new String[] {"NAME"}, new String[] {"commits"}));
-      assertEquals(5, registry.getSampleValue("mixed_value",
-          new String[] {"NAME"}, new String[] {"sessions"}), 0);
+    for (double invalid : new double[]{-1, Double.POSITIVE_INFINITY}) {
+      metric.labels("commits").set(10);
+      try {
+        metric.labels("commits").set(invalid);
+        fail("Expected invalid counter rejection");
+      } catch (SqlSnapshotMetric.InvalidSampleException expected) {
+        assertNull(registry.getSampleValue("mixed_value_counter_total",
+            new String[] {"NAME"}, new String[] {"commits"}));
+        assertNull(registry.getSampleValue("mixed_value",
+            new String[] {"NAME"}, new String[] {"commits"}));
+        assertEquals(5, registry.getSampleValue("mixed_value",
+            new String[] {"NAME"}, new String[] {"sessions"}), 0);
+      }
     }
     metric.labels("commits").set(12);
     assertEquals(12, registry.getSampleValue("mixed_value_counter_total",
         new String[] {"NAME"}, new String[] {"commits"}), 0);
   }
 
-  @Test(expected = IllegalArgumentException.class)
-  public void rejectsNegativeCounterValues() {
-    SqlSnapshotMetric metric = new SqlSnapshotMetric("reads", "Reads",
-        new String[] {"NAME"}, false, Collections.singleton("commits"));
-    metric.labels("commits").set(-1);
-  }
-
-  @Test(expected = IllegalArgumentException.class)
-  public void rejectsNonfiniteCounterValues() {
-    new SqlSnapshotMetric("reads", "Reads", new String[0], true,
-        Collections.emptySet()).set(Double.NaN);
-  }
-
-  @Test
-  public void collectorUsesConfiguredCounterColumn() throws Exception {
-    java.nio.file.Path config = java.nio.file.Files.createTempFile("counter-config", ".json");
-    org.opengauss.ograc.exporter.db.JdbcConnectionProvider provider = null;
-    try {
-      String json = "{\"driver_class\":\"org.h2.Driver\",\"jdbc_url\":\"jdbc:h2:mem:counter_config\","
-          + "\"username\":\"sa\",\"password\":\"\",\"queries\":[{\"name\":\"STATS\","
-          + "\"sql\":\"SELECT 42 AS READS, 8 AS USED\",\"value_columns\":[\"READS\",\"USED\"],"
-          + "\"counter_columns\":[\"READS\"]}]}";
-      java.nio.file.Files.write(config, json.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-      com.github.theprez.jcmdutils.AppLogger logger =
-          com.github.theprez.jcmdutils.AppLogger.getSingleton(false);
-      org.opengauss.ograc.exporter.config.ExporterSettings settings =
-          new org.opengauss.ograc.exporter.config.ExporterSettings(logger, config.toFile());
-      settings.getQueryDefinitions();
-      provider = new org.opengauss.ograc.exporter.db.JdbcConnectionProvider(settings,
-          new org.opengauss.ograc.exporter.db.ConnectionRetryPolicy(System::nanoTime));
-      CollectorRegistry registry = new CollectorRegistry();
-      SqlMetricCollector collector = new SqlMetricCollector(logger, registry, settings, provider,
-          new ExporterHealth(registry).registerQuery("STATS"), 60, 5, false,
-          "SELECT 42 AS READS, 8 AS USED", false, "STATS", new String[0], new String[0],
-          new String[0], new String[] {"READS", "USED"});
-      collector.collectWithin(-1);
-      assertEquals(42, registry.getSampleValue("STATS__READS_total"), 0);
-      assertNull(registry.getSampleValue("STATS__READS"));
-      assertEquals(8, registry.getSampleValue("STATS__USED"), 0);
-      collector.collectWithin(-1);
-      assertEquals(42, registry.getSampleValue("STATS__READS_total"), 0);
-    } finally {
-      if (provider != null) { provider.discardConnection(); }
-      java.nio.file.Files.deleteIfExists(config);
-    }
-  }
   @Test
   public void counterUsesDatabaseAbsoluteValueAndAllowsDatabaseReset() throws Exception {
     CollectorRegistry registry = new CollectorRegistry();

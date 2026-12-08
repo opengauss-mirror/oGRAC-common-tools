@@ -154,7 +154,9 @@ public class ExporterSettings {
         : targetId.toUpperCase(Locale.ROOT).replace('-', '_');
     try (Reader reader = new FileReader(_file)) {
       JSONParser parser = new JSONParser();
-      m_json = (JSONObject) parser.parse(reader);
+      Object parsed = parser.parse(reader);
+      if (!(parsed instanceof JSONObject)) throw new IllegalArgumentException("configuration root must be an object");
+      m_json = (JSONObject) parsed;
     }
     rejectRemovedRuntimeParameters(m_json);
     rejectRemovedRuntimeParameters(targetOverrides);
@@ -199,10 +201,8 @@ public class ExporterSettings {
       }
       JSONObject target = (JSONObject) value;
       rejectRemovedRuntimeParameters(target);
-      Object idValue = target.get("id");
-      Object configValue = target.get("config_file");
-      String id = idValue == null ? "" : idValue.toString().trim();
-      String configPath = configValue == null ? "" : configValue.toString().trim();
+      String id = optionalString(target, "id", "").trim();
+      String configPath = optionalString(target, "config_file", "").trim();
       if (!TARGET_ID.matcher(id).matches()) {
         throw new IllegalArgumentException("target id must contain only letters, digits, '_' or '-': " + id);
       }
@@ -229,7 +229,7 @@ public class ExporterSettings {
       }
       for (String key : new String[] { "driver_class", "jdbc_url", "username", "password", "hostname" }) {
         Object targetValue = target.get(key);
-        if (targetValue == null) {
+        if (!target.containsKey(key)) {
           continue;
         }
         if (!(targetValue instanceof String)) {
@@ -243,6 +243,8 @@ public class ExporterSettings {
   }
 
   private File resolveTargetConfigFile(Object value, String field) throws IOException {
+    if (value != null && !(value instanceof String))
+      throw new IllegalArgumentException(field + " must be a string");
     String configPath = value == null ? "" : value.toString().trim();
     if (configPath.isEmpty()) {
       return null;
@@ -286,43 +288,23 @@ public class ExporterSettings {
     List<QueryDefinition> ret = new LinkedList<QueryDefinition>();
     int defaultTimeout = timeoutSeconds(m_json, DEFAULT_QUERY_TIMEOUT_SECONDS, "config");
     Set<String> usedNames = new HashSet<>();
-    final JSONArray queries = (JSONArray) m_json.get("queries");
-    if (null == queries) {
-      m_logger.printfln_err("No queries found in config file %s", m_file.getAbsolutePath());
-      return ret;
-    }
+    Object definitions = m_json.get("queries");
+    if (!(definitions instanceof JSONArray)) throw new IllegalArgumentException("queries must be an array");
+    final JSONArray queries = (JSONArray) definitions;
     int size = queries.size();
     for (int i = 0; i < size; i++) {
+      if (!(queries.get(i) instanceof JSONObject))
+        throw new IllegalArgumentException("queries[" + i + "] must be an object");
       final JSONObject query = (JSONObject) queries.get(i);
-      Object enabledObj = query.get("enabled");
-      if (null != enabledObj) {
-        if(!Boolean.valueOf(enabledObj.toString())) {
-          continue;
-        }
-      }
-      boolean isMultiRow = false;
-      Object multiRowObj = query.get("multi_row");
-      if (null != multiRowObj) {
-        isMultiRow  = Boolean.valueOf(multiRowObj.toString());
-      }
-
-      final String sql = (String) query.get("sql");
-      if (StringUtils.isEmpty(sql)) {
-        m_logger.printfln_err("No SQL found for query in config file %s", m_file.getAbsolutePath());
-        continue;
-      }
-      boolean isIncludeHostname = false;
-      Object isIncludeHostnameVal = query.get("include_hostname");
-      if(null != isIncludeHostnameVal) {
-        isIncludeHostname = (Boolean) isIncludeHostnameVal;
-      }
-      Object gaugePrefixObj = query.get("prefix");
-      String gaugePrefix = null == gaugePrefixObj ? null: gaugePrefixObj.toString();
-      Object nameObj = query.get("name");
-      String name = nameObj == null ? "" : nameObj.toString().trim();
-      if (name.isEmpty()) {
-        name = StringUtils.isEmpty(gaugePrefix) ? "query_" + (i + 1) : gaugePrefix;
-      }
+      if (!queryBoolean(query, "enabled", true)) continue;
+      boolean isMultiRow = queryBoolean(query, "multi_row", false);
+      Object sqlValue = query.get("sql");
+      if (!(sqlValue instanceof String) || ((String) sqlValue).trim().isEmpty())
+        throw new IllegalArgumentException("queries[" + i + "]: sql must be a non-empty string");
+      final String sql = (String) sqlValue;
+      boolean isIncludeHostname = queryBoolean(query, "include_hostname", false);
+      String gaugePrefix = optionalString(query, "prefix", null);
+      String name = baseQueryName(query, i);
       String uniqueName = name;
       for (int suffix = 2; !usedNames.add(uniqueName); suffix++) {
         uniqueName = name + "#" + suffix;
@@ -332,12 +314,34 @@ public class ExporterSettings {
       LabelArrays labels = buildQueryLabels(query);
       String[] sqlLabelCols = parseSqlLabelColumns(query);
       String[] valueCols = parseValueColumns(query);
-      validateCounterConfig(query, uniqueName, valueCols, sqlLabelCols);
+      validateCounterConfig(query, uniqueName, valueCols);
       int timeout = timeoutSeconds(query, defaultTimeout, "query " + uniqueName);
       ret.add(new QueryDefinition(uniqueName, isMultiRow, sql, interval, timeout, isIncludeHostname, gaugePrefix, labels.names, labels.values,
           sqlLabelCols, valueCols));
     }
     return ret;
+  }
+
+  /** Use the same fallback name when building collectors and resolving their Counter configuration. */
+  private static String baseQueryName(JSONObject query, int index) {
+    String name = optionalString(query, "name", "").trim();
+    if (!name.isEmpty()) return name;
+    String prefix = optionalString(query, "prefix", null);
+    return StringUtils.isEmpty(prefix) ? "query_" + (index + 1) : prefix;
+  }
+
+  private static boolean queryBoolean(JSONObject query, String key, boolean fallback) {
+    if (!query.containsKey(key)) return fallback;
+    Object value = query.get(key);
+    if (!(value instanceof Boolean)) throw new IllegalArgumentException(key + " must be a boolean");
+    return (Boolean) value;
+  }
+
+  private static String optionalString(Map<?, ?> values, String key, String fallback) {
+    if (!values.containsKey(key)) return fallback;
+    Object value = values.get(key);
+    if (!(value instanceof String)) throw new IllegalArgumentException(key + " must be a string");
+    return (String) value;
   }
 
   public boolean isCounterColumn(String queryName, String column) {
@@ -364,12 +368,7 @@ public class ExporterSettings {
       Object enabled = query.get("enabled");
       if (enabled != null && !Boolean.parseBoolean(enabled.toString())) { continue; }
       if (StringUtils.isEmpty((String) query.get("sql"))) { continue; }
-      Object value = query.get("name");
-      String name = value == null ? "" : value.toString().trim();
-      if (name.isEmpty()) {
-        Object prefix = query.get("prefix");
-        name = prefix == null || prefix.toString().isEmpty() ? "query_" + (i + 1) : prefix.toString();
-      }
+      String name = baseQueryName(query, i);
       String unique = name;
       for (int suffix = 2; !used.add(unique); suffix++) { unique = name + "#" + suffix; }
       if (unique.equals(queryName)) { return query; }
@@ -377,13 +376,13 @@ public class ExporterSettings {
     return null;
   }
 
-  private void validateCounterConfig(JSONObject query, String name, String[] values, String[] labels) {
+  private void validateCounterConfig(JSONObject query, String name, String[] values) {
     Object columns = query.get("counter_columns");
     Object rows = query.get("counter_rows");
-    if (columns != null && !(columns instanceof JSONArray)) {
+    if (query.containsKey("counter_columns") && !(columns instanceof JSONArray)) {
       throw new IllegalArgumentException("counter_columns must be an array: " + name);
     }
-    if (rows != null && !(rows instanceof JSONObject)) {
+    if (query.containsKey("counter_rows") && !(rows instanceof JSONObject)) {
       throw new IllegalArgumentException("counter_rows must be an object: " + name);
     }
     Set<String> numeric = new HashSet<>();
@@ -398,8 +397,6 @@ public class ExporterSettings {
       }
     }
     if (rows != null) {
-      boolean hasName = Arrays.asList(labels).contains("NAME");
-      if (!hasName) { throw new IllegalArgumentException("counter_rows requires a NAME label: " + name); }
       for (Object key : ((JSONObject) rows).keySet()) {
         Object entries = ((JSONObject) rows).get(key);
         if (!(key instanceof String) || key.toString().trim().isEmpty() || numeric.isEmpty()
@@ -505,48 +502,26 @@ public class ExporterSettings {
    * numeric columns outside that set become metrics. Ignored when {@code value_columns} is non-empty.
    */
   private String[] parseSqlLabelColumns(JSONObject _query) {
-    Object arr = _query.get("label_columns");
-    if (arr == null) {
-      arr = _query.get("label_names");
-    }
-    if (!(arr instanceof JSONArray)) {
-      return new String[0];
-    }
-    JSONArray ja = (JSONArray) arr;
-    LinkedList<String> out = new LinkedList<>();
-    for (Object o : ja) {
-      if (o == null) {
-        continue;
-      }
-      String s = o.toString().trim();
-      if (!s.isEmpty()) {
-        out.add(s);
-      }
-    }
-    return out.toArray(new String[0]);
+    return columnNames(_query, "label_columns", "label_names");
   }
 
   /**
    * {@code value_columns} (alias {@code numeric_columns}): metric columns; every other result column is a label.
    */
   private String[] parseValueColumns(JSONObject _query) {
-    Object arr = _query.get("value_columns");
-    if (arr == null) {
-      arr = _query.get("numeric_columns");
-    }
-    if (!(arr instanceof JSONArray)) {
-      return new String[0];
-    }
-    JSONArray ja = (JSONArray) arr;
+    return columnNames(_query, "value_columns", "numeric_columns");
+  }
+
+  private static String[] columnNames(JSONObject query, String primary, String alias) {
+    String key = query.containsKey(primary) ? primary : alias;
+    if (!query.containsKey(key)) return new String[0];
+    Object arr = query.get(key);
+    if (!(arr instanceof JSONArray)) throw new IllegalArgumentException(key + " must be an array");
     LinkedList<String> out = new LinkedList<>();
-    for (Object o : ja) {
-      if (o == null) {
-        continue;
-      }
-      String s = o.toString().trim();
-      if (!s.isEmpty()) {
-        out.add(s);
-      }
+    for (Object o : (JSONArray) arr) {
+      if (!(o instanceof String) || ((String) o).trim().isEmpty())
+        throw new IllegalArgumentException(key + " entries must be non-empty strings");
+      out.add(((String) o).trim());
     }
     return out.toArray(new String[0]);
   }
@@ -585,34 +560,28 @@ public class ExporterSettings {
    */
   private LabelArrays buildQueryLabels(JSONObject _query) {
     TreeMap<String, String> merged = new TreeMap<>();
-    boolean includeBuiltin = true;
-    boolean explicitBuiltinFlag = false;
-    Object includeBuiltinObj = _query.get("include_builtin_labels");
-    if (includeBuiltinObj != null) {
-      explicitBuiltinFlag = true;
-      includeBuiltin = Boolean.parseBoolean(includeBuiltinObj.toString());
-    }
+    boolean includeBuiltin = queryBoolean(_query, "include_builtin_labels", true);
     if (includeBuiltin) {
       merged.put("hostname", hostNameForLabels());
     }
     Object labelsObj = _query.get("labels");
+    if (_query.containsKey("labels") && !(labelsObj instanceof JSONObject))
+      throw new IllegalArgumentException("labels must be an object");
     if (labelsObj instanceof JSONObject) {
       JSONObject lo = (JSONObject) labelsObj;
       for (Object keyObj : lo.keySet()) {
         String name = String.valueOf(keyObj);
         if (!isValidPrometheusLabelName(name)) {
-          m_logger.printfln_warn("Skipping invalid Prometheus label name '%s' in query config", name);
-          continue;
+          throw new IllegalArgumentException("labels contains an invalid Prometheus label name: " + name);
         }
         Object vo = lo.get(keyObj);
-        if (vo == null) {
-          continue;
-        }
+        if (!(vo instanceof String) && !(vo instanceof Number) && !(vo instanceof Boolean))
+          throw new IllegalArgumentException("labels values must be strings, numbers or booleans");
         merged.put(name, resolveLabelPlaceholders(vo.toString()));
       }
     }
     if (merged.isEmpty()) {
-      if (explicitBuiltinFlag && !includeBuiltin) {
+      if (!includeBuiltin) {
         return new LabelArrays(new String[0], new String[0]);
       }
       merged.put("hostname", hostNameForLabels());
@@ -634,13 +603,13 @@ public class ExporterSettings {
     if (StringUtils.isNonEmpty(envHostname)) {
       return m_displayHostname = envHostname;
     }
-    Object hostname = m_json.get("hostname");
-    if (hostname != null && StringUtils.isNonEmpty(hostname.toString())) {
-      return m_displayHostname = hostname.toString();
+    String hostname = optionalString(m_json, "hostname", "");
+    if (StringUtils.isNonEmpty(hostname)) {
+      return m_displayHostname = hostname;
     }
-    Object instance = m_json.get("instance");
-    if (instance != null && StringUtils.isNonEmpty(instance.toString())) {
-      return m_displayHostname = instance.toString();
+    String instance = optionalString(m_json, "instance", "");
+    if (StringUtils.isNonEmpty(instance)) {
+      return m_displayHostname = instance;
     }
     try {
       return m_displayHostname = InetAddress.getLocalHost().getHostName();
@@ -662,7 +631,8 @@ public class ExporterSettings {
     if (null == val) {
       throw new RuntimeException("Missing required config: password (set in config or OGRAC_PASSWORD env)");
     }
-    return m_password = val.toString();
+    if (!(val instanceof String)) throw new IllegalArgumentException("password must be a string");
+    return m_password = (String) val;
   }
 
   public String getUsername() {
@@ -671,13 +641,16 @@ public class ExporterSettings {
     }
     String envUsername = environmentOverride("OGRAC_USER");
     if (StringUtils.isNonEmpty(envUsername)) {
+      if (envUsername.trim().isEmpty()) throw new IllegalArgumentException("username must be a non-empty string");
       return m_username = envUsername;
     }
     Object val = m_json.get("username");
     if (null == val) {
       throw new RuntimeException("Missing required config: username (set in config or OGRAC_USER env)");
     }
-    return m_username = val.toString();
+    if (!(val instanceof String) || ((String) val).trim().isEmpty())
+      throw new IllegalArgumentException("username must be a non-empty string");
+    return m_username = (String) val;
   }
 
   public int getPort(AppLogger _logger) {
@@ -722,7 +695,8 @@ public class ExporterSettings {
     if (null == val) {
       throw new RuntimeException("Missing required config: jdbc_url (set in config or OGRAC_JDBC_URL env)");
     }
-    return m_driverUrl = val.toString();
+    if (!(val instanceof String)) throw new IllegalArgumentException("jdbc_url must be a string");
+    return m_driverUrl = (String) val;
   }
 
   public String getDriverClass() {
@@ -734,10 +708,12 @@ public class ExporterSettings {
       return m_driverClass = envDriverClass;
     }
     Object val = m_json.get("driver_class");
-    if (null == val) {
+    if (!m_json.containsKey("driver_class")) {
       return m_driverClass = DEFAULT_DRIVER_CLASS;
     }
-    return m_driverClass = val.toString();
+    if (!(val instanceof String) || ((String) val).trim().isEmpty())
+      throw new IllegalArgumentException("driver_class must be a non-empty string");
+    return m_driverClass = (String) val;
   }
 
   private String environmentOverride(String legacyName) {

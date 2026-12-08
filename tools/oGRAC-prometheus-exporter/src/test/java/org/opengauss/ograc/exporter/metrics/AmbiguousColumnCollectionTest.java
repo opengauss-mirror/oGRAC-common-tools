@@ -78,7 +78,7 @@ public class AmbiguousColumnCollectionTest {
       statement.execute("DROP TABLE EXTRA");
       collector.collectWithin(-1);
       assertEquals(0, health(registry), 0);
-      assertEquals(42, registry.getSampleValue("PROBE__RAW_COUNT", new String[]{"OTHER"}, new String[]{"7"}), 0);
+      assertNull(registry.getSampleValue("PROBE__RAW_COUNT", new String[]{"OTHER"}, new String[]{"7"}));
       statement.execute("CREATE TABLE EXTRA(OTHER INT)");
       statement.execute("INSERT INTO EXTRA VALUES(7)");
       collector.collectWithin(-1);

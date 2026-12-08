@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import com.github.theprez.jcmdutils.AppLogger;
 import io.prometheus.client.CollectorRegistry;
@@ -22,6 +23,50 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class MetricsHttpEndpointTest {
+  @Test
+  public void refreshWorksForLegacyAndDynamicRoutesAndKeepsTargetsIsolated() throws Exception {
+    // Cover both legacy constructors, both dynamic routes, and the main shared-scheduler path.
+    for (int mode = 0; mode < 5; mode++) {
+      CollectorRegistry first = new CollectorRegistry(), second = new CollectorRegistry();
+      Gauge value = Gauge.build().name("refresh_value").help("Refreshed value").register(first);
+      AtomicInteger calls = new AtomicInteger(), otherCalls = new AtomicInteger();
+      MetricCollector collector = tolerance -> {
+        assertEquals(5000, tolerance);
+        value.set(calls.incrementAndGet());
+      };
+      MetricCollector other = tolerance -> otherCalls.incrementAndGet();
+      List<MetricCollector> collectors = Collections.singletonList(collector);
+      List<MetricsHttpEndpoint.Target> targets = Arrays.asList(
+          new MetricsHttpEndpoint.Target("first", first, collectors),
+          new MetricsHttpEndpoint.Target("second", second, Collections.singletonList(other)));
+      int port = availablePort();
+      boolean multi = mode == 1 || mode == 3;
+      MetricsHttpEndpoint endpoint;
+      if (mode == 0) endpoint = new MetricsHttpEndpoint(AppLogger.getSingleton(false), first, port, collectors);
+      else if (mode == 1) endpoint = new MetricsHttpEndpoint(AppLogger.getSingleton(false), port, targets);
+      else endpoint = new MetricsHttpEndpoint(AppLogger.getSingleton(false), port, multi,
+          targets, () -> "reloaded");
+      org.opengauss.ograc.exporter.metrics.CollectionScheduler shared = null;
+      try {
+        if (mode == 4) {
+          shared = new org.opengauss.ograc.exporter.metrics.CollectionScheduler(1, 8);
+          shared.add(collector, 60); shared.add(other, 60);
+          endpoint.useScheduler(shared, 10);
+        }
+        endpoint.start();
+        String suffix = multi ? "/first" : "";
+        assertTrue(get("/metrics" + suffix, port).contains("refresh_value 0.0"));
+        assertEquals(0, calls.get());
+        assertTrue(get("/metrics_now" + suffix, port).contains("refresh_value 1.0"));
+        assertTrue(get("/metrics_now" + suffix, port).contains("refresh_value 2.0"));
+        assertEquals(2, calls.get());
+        assertEquals(0, otherCalls.get());
+      } finally {
+        endpoint.stopQuietly();
+        if (shared != null) shared.close();
+      }
+    }
+  }
   @Test
   public void servesEachTargetFromItsOwnRegistry() throws Exception {
     CollectorRegistry firstRegistry = registryWithValue(11);
@@ -54,6 +99,41 @@ public class MetricsHttpEndpointTest {
           registryWithValue(9), Collections.<MetricCollector>emptyList())));
       assertEquals(404, status("/metrics/old_target", port));
       assertTrue(get("/metrics/new_target", port).contains("sample_value 9.0"));
+    } finally {
+      endpoint.stopQuietly();
+    }
+  }
+
+  @Test
+  public void replacedCollectorsAreReleasedAndLateRefreshCannotRegisterThemAgain() throws Exception {
+    AtomicInteger oldCalls = new AtomicInteger(), newCalls = new AtomicInteger(), keptCalls = new AtomicInteger();
+    MetricCollector old = tolerance -> oldCalls.incrementAndGet();
+    MetricCollector replacement = tolerance -> newCalls.incrementAndGet();
+    MetricCollector kept = tolerance -> keptCalls.incrementAndGet();
+    MetricsHttpEndpoint endpoint = new MetricsHttpEndpoint(AppLogger.getSingleton(false), 0, true,
+        Collections.singletonList(new MetricsHttpEndpoint.Target("old", registryWithValue(7),
+            Arrays.asList(old, kept))), () -> "reloaded");
+    try {
+      java.lang.reflect.Field field = MetricsHttpEndpoint.class.getDeclaredField("scheduler");
+      field.setAccessible(true);
+      org.opengauss.ograc.exporter.metrics.CollectionScheduler scheduler =
+          (org.opengauss.ograc.exporter.metrics.CollectionScheduler) field.get(endpoint);
+      endpoint.replaceTargets(Collections.singletonList(new MetricsHttpEndpoint.Target("new",
+          registryWithValue(9), Arrays.asList(replacement, kept))));
+      // Simulate an HTTP request that selected the old target before replacement,
+      // but reaches refreshCollectors only after replacement has completed.
+      java.lang.reflect.Method refresh = MetricsHttpEndpoint.class.getDeclaredMethod("refreshCollectors", List.class);
+      refresh.setAccessible(true);
+      refresh.invoke(endpoint, Collections.singletonList(old));
+      assertEquals(0, oldCalls.get());
+      scheduler.refresh(0, 1000);
+      assertEquals(0, oldCalls.get());
+      assertEquals(1, newCalls.get());
+      assertEquals(1, keptCalls.get());
+      endpoint.replaceTargets(Collections.emptyList());
+      scheduler.refresh(0, 1000);
+      assertEquals(1, newCalls.get());
+      assertEquals(1, keptCalls.get());
     } finally {
       endpoint.stopQuietly();
     }

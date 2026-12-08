@@ -18,6 +18,7 @@ final class SqlSnapshotMetric extends Collector implements Collector.Describable
   private final boolean counter;
   private final String name;
   private final String help;
+  private final String counterSampleName;
   private final int nameLabelIndex;
   private final java.util.Set<String> counterRows;
 
@@ -25,6 +26,15 @@ final class SqlSnapshotMetric extends Collector implements Collector.Describable
       java.util.Set<String> counterRows) {
     this.name = name;
     this.help = help;
+    // MetricFamilySamples normalizes a trailing _total on COUNTER families.
+    // Derive the sample name from that same normalization used by describe().
+    String counterFamily = counter ? name : name + "_counter";
+    String normalizedCounterFamily = new MetricFamilySamples(counterFamily, Type.COUNTER,
+        help, new ArrayList<>()).name;
+    if (normalizedCounterFamily.isEmpty()) {
+      throw new IllegalArgumentException("Counter metric family name must not be empty");
+    }
+    this.counterSampleName = normalizedCounterFamily + "_total";
     this.counter = counter;
     this.counterRows = counterRows;
     this.nameLabelIndex = java.util.Arrays.asList(labels).indexOf("NAME");
@@ -110,7 +120,7 @@ final class SqlSnapshotMetric extends Collector implements Collector.Describable
       for (MetricFamilySamples.Sample sample : family.samples) {
         int index = sample.labelNames.indexOf("NAME");
         if (counter || (index >= 0 && counterRows.contains(sample.labelValues.get(index)))) {
-          samples.add(new MetricFamilySamples.Sample(counterName + "_total",
+          samples.add(new MetricFamilySamples.Sample(counterSampleName,
               sample.labelNames, sample.labelValues, sample.value));
         }
         if (!counter) {
