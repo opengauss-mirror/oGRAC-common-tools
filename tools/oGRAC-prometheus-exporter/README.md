@@ -2,6 +2,8 @@
 
 `oGRAC-prometheus-exporter` 是一个面向 oGRAC 数据库的 Prometheus exporter。它通过 JDBC 连接 oGRAC 集群，按配置执行 SQL 查询，并通过 HTTP 接口暴露 Prometheus 可采集的数值型指标。
 
+所有 Exporter JSON 配置文件（入口、公共查询及目标独立查询配置）统一使用 UTF-8，兼容文件开头的 UTF-8 BOM，建议保存为无 BOM 的 UTF-8。非法 UTF-8 字节会使配置加载或 `--check-config` 失败，错误信息包含编码原因及文件路径；不支持自动转换 GB18030、UTF-16 等其他编码。该规则同样适用于启动和配置重载。
+
 内置查询配置提供 22 条采集 SQL，默认启用 21 条，覆盖会话、内存、检查点、用户、系统状态、数据/日志文件、表统计、等待事件、latch、buffer pool、DRC/DSS 和慢 SQL 等指标。新增指标通常只需要修改查询配置，不需要改 Java 代码。
 
 ## 构建
