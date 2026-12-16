@@ -2,7 +2,7 @@
 
 oGRAC 定制适配的**公共工具与 agent skill** 仓库：可复用的测试 / 运维 / 开发 skill，配套脚本，以及 BenchmarkSQL 的 oGRAC 分支源码。
 
-仓库不含二进制依赖与固件包：Java 依赖按 [`BUILD.md`](vendor/benchmarksql_ograc/BUILD.md) 本地获取，整机固件见 [`docs/ub-installation/firmware-README.md`](docs/ub-installation/firmware-README.md)。
+仓库不含二进制依赖与固件包：整机固件见 [`docs/ub-installation/firmware-README.md`](docs/ub-installation/firmware-README.md)。
 
 ## 快速开始
 
@@ -38,7 +38,6 @@ cp -r skills/ograc-deploy-two-node ~/.codex/skills/
 | [`skills/ograc-run-ogbackup/`](skills/ograc-run-ogbackup/SKILL.md) | `ogbackup` 在线备份与离线恢复 | muyulinzhong |
 | [`tools/`](tools/README.md) | 会话外工具（单机 LUN 模拟环境） | zhangzq131 |
 | [`tools/ograc-yat-single/`](tools/ograc-yat-single/README.md) | 单文件单节点 YAT 周测脚本 | Nerifish |
-| [`vendor/benchmarksql_ograc/`](vendor/benchmarksql_ograc/README.md) | BenchmarkSQL 5.0 的 oGRAC 分支，只保留源码 + [`BUILD.md`](vendor/benchmarksql_ograc/BUILD.md) | hwworkholic |
 | [`docs/ub-installation/`](docs/ub-installation/安装UB流程.md) | 整机 OS 安装 + 固件升级手册；固件包已拆出 | huan |
 | [`docs/`](docs/README.md) | 跨工具文档；skill 规范见 [`docs/skill-spec.md`](docs/skill-spec.md) | huan |
 | [`ci/`](CONTRIBUTING.md) | 仓库自检脚本 | zhangzq131 |
@@ -52,7 +51,6 @@ skill 的命名、字段与摆放规则见 [`docs/skill-spec.md`](docs/skill-spe
 |---|---|---|
 | 安全研发 skill（`opengauss-secret-scan`、`opengauss-third-party-cve`） | 独立仓库 `openGauss-security-skills` | 与 oGRAC 工具不同生命周期（2026-11-26 拆出） |
 | 整机固件与 UB 软件包（111 个文件，约 231 MiB） | 独立包 `oGRAC-firmware-packages`，清单见 [`firmware-manifest.md`](docs/ub-installation/firmware-manifest.md) | 二进制不入代码仓（2026-11-26 拆出） |
-| BenchmarkSQL 的 jar 与构建产物 | 不再入库，按 [`BUILD.md`](vendor/benchmarksql_ograc/BUILD.md) 本地构建 | 只保留源码 |
 | 两节点部署旧脚本 `install-two-node.sh` | 已删除，内容仍在 git 历史 | 与 `skills/ograc-deploy-two-node` 重复且传明文口令 |
 
 ## 规范与门禁
@@ -70,4 +68,3 @@ oGRAC 数据库 Prometheus 指标采集工具。使用说明见 [`tools/oGRAC-pr
 ## 许可证
 
 木兰宽松许可证，第 2 版（MulanPSL-2.0），见 [LICENSE](LICENSE)。
-`vendor/benchmarksql_ograc/` 为第三方项目的分支，遵循其上游许可，见 [`NOTICE.md`](vendor/benchmarksql_ograc/NOTICE.md)。
