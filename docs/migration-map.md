@@ -1,5 +1,7 @@
 # 目录迁移与整改清单
 
+新增 [`tools/benchmarksql-ograc/`](../tools/benchmarksql-ograc/README.md)，提供 BenchmarkSQL 的 oGRAC 适配补丁、上游获取及使用说明，补丁采用 GPLv2。
+
 责任人按 git 提交历史归属确定，与 [`../CODEOWNERS`](../CODEOWNERS)、[`../CONTRIBUTING.md`](../CONTRIBUTING.md) 第 8 节保持一致。同一项涉及多人时，第一位为牵头人。
 
 优先级：**P0** 影响可用性或有安全风险；**P1** 结构重复、规范不符；**P2** 工程卫生。
@@ -14,10 +16,10 @@
 | M7 | 安全 skill 归属 | 拆为独立仓库 `openGauss-security-skills`（10 个文件，已本地提交） | congzhou2603 |
 | M8 | BenchmarkSQL 归位 | 迁到 `vendor/benchmarksql_ograc/` | hwworkholic |
 | R4 | 构建产物入库 | 删除 `build/`（21 个 `.class`）、`dist/*.jar`、`src/client.zip`、`jTPCC.java.bak` | hwworkholic |
-| R5 | 驱动版本混乱 | 删除 `lib/` 下 9 个 jar/tar.gz（含误命名文件），改为按 [`BUILD.md`](../vendor/benchmarksql_ograc/BUILD.md) 本地获取 | hwworkholic |
+| R5 | 驱动版本混乱 | 删除 `lib/` 下 9 个 jar/tar.gz（含误命名文件），改为按 `BUILD.md` 本地获取 | hwworkholic |
 | R11 | 上游 Python 2 脚本 | 保留原样，`BUILD.md` 第 8 节标注，`ci` 对该路径豁免 | hwworkholic |
 | R12 | 换行不统一 | 两份 UB 文档转 LF | huan |
-| — | 示例配置泄露凭据 | `run/ograc_run.og`、`run/props.sharding`、`run/props.proxy` 改占位符；`run/loop111test.sh` 的 expect 口令改为环境变量；记录在 [`UPSTREAM.md`](../vendor/benchmarksql_ograc/UPSTREAM.md) | hwworkholic |
+| — | 示例配置泄露凭据 | `run/ograc_run.og`、`run/props.sharding`、`run/props.proxy` 改占位符；`run/loop111test.sh` 的 expect 口令改为环境变量；记录在 `UPSTREAM.md` | hwworkholic |
 | — | 凭据扫描补强 | `ci/check_repo.sh` 覆盖 `password=`、`jdbc://IPv4`、expect `send` 明文口令三类 | zhangzq131 |
 | — | skill 规范与门禁 | `docs/skill-spec.md`（agentskills + oGRAC 命名 + 扁平摆放）+ `ci/check_skills.py`，接入门禁 | zhangzq131 |
 | R7 / R13 | `ograc-dev-design` 结构不合规 | 拆为 `skills/ograc-develop-from-design/`（`SKILL.md` + `references/prompt-patterns.md`）与 `skills/ograc-review-pr/`；重名、断链、入口缺失同时解决 | shirley_zhengx |
@@ -26,7 +28,7 @@
 | R3 / R6 / M10 | 废弃部署脚本 | 删除 `common-scripts/install-two-node.sh`（858 行、带 `-p/--password`），内容留在 git 历史 | jyn88 |
 | R8 | 文档重复 | 删除 `ograc-skills/README.md`（127 行重复）；`skills/README.md` 收敛为「表格 + 通用约定」 | zhangzq131 |
 | R15 | 无 CODEOWNERS | 新增 [`CODEOWNERS`](../CODEOWNERS)，7 个 skill、`tools/`、`vendor/`、治理文件按路径映射 | zhangzq131 |
-| R16 | vendored 许可缺失 | 新增 [`NOTICE.md`](../vendor/benchmarksql_ograc/NOTICE.md)：标明上游未随源码保留许可，禁止按 MulanPSL 再分发；许可证原文仍待补 | hwworkholic |
+| R16 | vendored 许可缺失 | 新增 `NOTICE.md`：标明上游未随源码保留许可，禁止按 MulanPSL 再分发；许可证原文仍待补 | hwworkholic |
 | R10 | 门禁未默认 | `ci/check_repo.sh` 默认跑全量检查，`--quick` 保留快速回路；`--strict` 仍兼容 | zhangzq131 |
 | S2 | 固件实体取回 | 77 个 LFS 指针实体已用标准库脚本（LFS 批量接口）全部取回，`sha256sum -c firmware.sha256` → **111 个全部 OK**，包内已无指针 | huan |
 | S3 | 安全仓远端 | 已在 GitCode 建仓 `luodongxu/openGauss-security-skills`（public）并推送，远端 master = `f1be01c` | congzhou2603 |

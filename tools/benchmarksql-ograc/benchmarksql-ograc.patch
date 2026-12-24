@@ -1,0 +1,1303 @@
+diff --git a/OGRAC-CHANGES.md b/OGRAC-CHANGES.md
+new file mode 100644
+index 0000000..0f8bc49
+--- /dev/null
++++ b/OGRAC-CHANGES.md
+@@ -0,0 +1,32 @@
++# oGRAC adaptation
++
++This adaptation follows upstream GNU GPL version 2: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
++Existing upstream copyright notices are retained.
++
++Upstream: https://github.com/petergeoghegan/benchmarksql
++Base: 3c907f4a71c93bdc229f15d45e7459f4c4ef6793 (BenchmarkSQL 5.0 build).
++Packaging date: 2026-12-24.
++
++The patch adds multi-client warehouse allocation (nodeId/nodeCnt), oGRAC
++partitioned tables and indexes, and load/benchmark entry point adaptations.
++Binary dependencies are obtained separately.
++
++Changed runtime files:
++
++- run/ograc_run.og
++- run/runBenchmark.sh
++- run/runDatabaseBuild.sh
++- run/runLoader.sh
++- run/runSQL.sh
++- run/sql.common/buildFinish.sql
++- run/sql.common/indexCreates.sql
++- run/sql.common/indexCreates_par.sql
++- run/sql.common/tableCreates.sql
++- run/sql.common/tableCreates_par.sql
++- run/sql.postgres/buildFinish.sql
++- src/LoadData/LoadDataWorker.java
++- src/client/jTPCC.java
++- src/client/jTPCCConfig.java
++- src/client/jTPCCRandom.java
++- src/client/jTPCCTData.java
++- src/client/jTPCCTerminal.java
+diff --git a/run/ograc_run.og b/run/ograc_run.og
+new file mode 100644
+index 0000000..c20794d
+--- /dev/null
++++ b/run/ograc_run.og
+@@ -0,0 +1,20 @@
++# Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
++db=postgres
++driver=org.postgresql.Driver
++conn=jdbc:oGRAC://<node0_ip>:<port>
++nodeId=0
++nodeCnt=2
++user=TPCC
++password=<password>
++warehouses=2000
++loadWorkers=100
++terminals=1000
++runTxnsPerTerminal=0
++runMins=15
++limitTxnsPerMin=0
++terminalWarehouseFixed=true
++newOrderWeight=45
++paymentWeight=43
++orderStatusWeight=4
++deliveryWeight=4
++stockLevelWeight=4
+diff --git a/run/runBenchmark.sh b/run/runBenchmark.sh
+index 6f4419e..794aeba 100644
+--- a/run/runBenchmark.sh
++++ b/run/runBenchmark.sh
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
++# Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ 
+ if [ $# -ne 1 ] ; then
+     echo "usage: $(basename $0) PROPS_FILE" >&2
+@@ -18,4 +19,4 @@ setCP || exit 1
+ 
+ myOPTS="-Dprop=$1 -DrunID=${SEQ}"
+ 
+-java -cp "$myCP" $myOPTS jTPCC
++numactl -C 160-239,240-319 /usr/bin/java -cp "$myCP" $myOPTS jTPCC
+diff --git a/run/runDatabaseBuild.sh b/run/runDatabaseBuild.sh
+index 778ea05..5ffc89b 100644
+--- a/run/runDatabaseBuild.sh
++++ b/run/runDatabaseBuild.sh
+@@ -1,4 +1,5 @@
+ #!/bin/sh
++# Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ 
+ if [ $# -lt 1 ] ; then
+     echo "usage: $(basename $0) PROPS [OPT VAL [...]]" >&2
+@@ -13,8 +14,8 @@ if [ ! -f "${PROPS}" ] ; then
+ fi
+ DB="$(grep '^db=' $PROPS | sed -e 's/^db=//')"
+ 
+-BEFORE_LOAD="tableCreates"
+-AFTER_LOAD="indexCreates foreignKeys extraHistID buildFinish"
++BEFORE_LOAD="tableCreates_par"
++AFTER_LOAD="indexCreates_par buildFinish"
+ 
+ for step in ${BEFORE_LOAD} ; do
+     ./runSQL.sh "${PROPS}" $step
+diff --git a/run/runLoader.sh b/run/runLoader.sh
+index 2df4e36..7140d93 100644
+--- a/run/runLoader.sh
++++ b/run/runLoader.sh
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
++# Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ 
+ if [ $# -lt 1 ] ; then
+     echo "usage: $(basename $0) PROPS_FILE [ARGS]" >&2
+@@ -10,4 +11,4 @@ shift
+ 
+ setCP || exit 1
+ 
+-java -cp "$myCP" -Dprop=$PROPS LoadData $*
++/usr/bin/java -cp "$myCP" -Dprop=$PROPS LoadData $*
+diff --git a/run/runSQL.sh b/run/runSQL.sh
+index 3ac1d42..051db6a 100644
+--- a/run/runSQL.sh
++++ b/run/runSQL.sh
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
++# Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ 
+ # ----
+ # Check command line usage
+@@ -50,4 +51,4 @@ echo "# Loading SQL file ${SQL_FILE}"
+ echo "# ------------------------------------------------------------"
+ myOPTS="-Dprop=$1"
+ myOPTS="$myOPTS -DcommandFile=${SQL_FILE}"
+-java -cp "$myCP" $myOPTS ExecJDBC
++/usr/bin/java -cp "$myCP" $myOPTS ExecJDBC
+diff --git a/run/sql.common/buildFinish.sql b/run/sql.common/buildFinish.sql
+index 19b4eac..ecb0452 100644
+--- a/run/sql.common/buildFinish.sql
++++ b/run/sql.common/buildFinish.sql
+@@ -1,4 +1,14 @@
++-- Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ -- ----
+ -- Extra commands to run after the tables are created, loaded,
+ -- indexes built and extra's created.
+ -- ----
++analyze table bmsql_warehouse compute statistics;
++analyze table bmsql_district compute statistics;
++analyze table bmsql_customer compute statistics;
++analyze table bmsql_history compute statistics;
++analyze table bmsql_oorder compute statistics;
++analyze table bmsql_new_order compute statistics;
++analyze table bmsql_order_line compute statistics;
++analyze table bmsql_stock compute statistics;
++analyze table bmsql_item compute statistics;
+diff --git a/run/sql.common/indexCreates.sql b/run/sql.common/indexCreates.sql
+index a7676d8..51f7d12 100644
+--- a/run/sql.common/indexCreates.sql
++++ b/run/sql.common/indexCreates.sql
+@@ -1,4 +1,4 @@
+-
++-- Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ alter table bmsql_warehouse add constraint bmsql_warehouse_pkey
+   primary key (w_id);
+ 
+@@ -14,17 +14,19 @@ create index bmsql_customer_idx1
+ alter table bmsql_oorder add constraint bmsql_oorder_pkey
+   primary key (o_w_id, o_d_id, o_id);
+ 
+-create unique index bmsql_oorder_idx1
+-  on  bmsql_oorder (o_w_id, o_d_id, o_carrier_id, o_id);
++create index bmsql_oorder_idx1
++  on  bmsql_oorder (o_w_id, o_d_id, o_c_id);
+ 
+ alter table bmsql_new_order add constraint bmsql_new_order_pkey
+   primary key (no_w_id, no_d_id, no_o_id);
++--  primary key (no_w_id, no_d_id, no_o_id) using index tablespace example2;
+ 
+ alter table bmsql_order_line add constraint bmsql_order_line_pkey
+-  primary key (ol_w_id, ol_d_id, ol_o_id, ol_number);
++ primary key (ol_w_id, ol_d_id, ol_o_id, ol_number);
++
+ 
+ alter table bmsql_stock add constraint bmsql_stock_pkey
+-  primary key (s_w_id, s_i_id);
++  primary key (s_w_id, s_i_id, s_quantity);
+ 
+ alter table bmsql_item add constraint bmsql_item_pkey
+   primary key (i_id);
+diff --git a/run/sql.common/indexCreates_par.sql b/run/sql.common/indexCreates_par.sql
+new file mode 100644
+index 0000000..c07e2f4
+--- /dev/null
++++ b/run/sql.common/indexCreates_par.sql
+@@ -0,0 +1,30 @@
++-- Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
++alter table bmsql_warehouse add constraint bmsql_warehouse_pkey
++  primary key (w_id) using index(create unique index warehouse_index on bmsql_warehouse(w_id) CRMODE PAGE LOCAL);
++
++alter table bmsql_district add constraint bmsql_district_pkey
++  primary key (d_w_id, d_id) using index(create unique index district_index on bmsql_district(d_w_id, d_id) CRMODE PAGE LOCAL);
++
++alter table bmsql_customer add constraint bmsql_customer_pkey
++  primary key (c_w_id, c_d_id, c_id) using index(create unique index customer_index on bmsql_customer(c_w_id, c_d_id, c_id) CRMODE PAGE LOCAL);
++
++create index bmsql_customer_idx1
++  on  bmsql_customer (c_w_id, c_d_id, c_last, c_first) CRMODE PAGE LOCAL;
++
++alter table bmsql_oorder add constraint bmsql_oorder_pkey
++  primary key (o_w_id, o_d_id, o_id) using index(create unique index oorder_index on bmsql_oorder(o_w_id, o_d_id, o_id) CRMODE PAGE LOCAL);
++
++create unique index bmsql_oorder_idx1
++  on  bmsql_oorder (o_w_id, o_d_id, o_c_id, o_id) CRMODE PAGE LOCAL;
++
++alter table bmsql_new_order add constraint bmsql_new_order_pkey
++  primary key (no_w_id, no_d_id, no_o_id) using index(create unique index new_order_index on bmsql_new_order(no_w_id, no_d_id, no_o_id) CRMODE PAGE LOCAL);
++
++alter table bmsql_order_line add constraint bmsql_order_line_pkey
++ primary key (ol_w_id, ol_d_id, ol_o_id, ol_number) using index(create unique index order_line_index on bmsql_order_line(ol_w_id, ol_d_id, ol_o_id, ol_number) CRMODE PAGE LOCAL);
++
++alter table bmsql_stock add constraint bmsql_stock_pkey
++  primary key (s_w_id, s_i_id) using index(create unique index stock_index on bmsql_stock(s_w_id, s_i_id) CRMODE PAGE LOCAL);
++
++alter table bmsql_item add constraint bmsql_item_pkey
++  primary key (i_id) using index(create unique index item_index on bmsql_item(i_id) CRMODE PAGE LOCAL);
+diff --git a/run/sql.common/tableCreates.sql b/run/sql.common/tableCreates.sql
+index 0b0083a..97bdb96 100644
+--- a/run/sql.common/tableCreates.sql
++++ b/run/sql.common/tableCreates.sql
+@@ -1,6 +1,8 @@
++-- Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ create table bmsql_config (
+-  cfg_name    varchar(30) primary key,
+-  cfg_value   varchar(50)
++  cfg_name    varchar(30),
++  cfg_value   varchar(50),
++  cfg_id int default 0
+ );
+ 
+ create table bmsql_warehouse (
+@@ -13,7 +15,7 @@ create table bmsql_warehouse (
+   w_city      varchar(20),
+   w_state     char(2),
+   w_zip       char(9)
+-);
++) with (FILLFACTOR=80);
+ 
+ create table bmsql_district (
+   d_w_id       integer       not null,
+@@ -27,7 +29,7 @@ create table bmsql_district (
+   d_city       varchar(20),
+   d_state      char(2),
+   d_zip        char(9)
+-);
++) with (FILLFACTOR=80);
+ 
+ create table bmsql_customer (
+   c_w_id         integer        not null,
+@@ -51,9 +53,9 @@ create table bmsql_customer (
+   c_since        timestamp,
+   c_middle       char(2),
+   c_data         varchar(500)
+-);
++) with (FILLFACTOR=80);
+ 
+-create sequence bmsql_hist_id_seq;
++--create sequence bmsql_hist_id_seq;
+ 
+ create table bmsql_history (
+   hist_id  integer,
+@@ -65,13 +67,13 @@ create table bmsql_history (
+   h_date   timestamp,
+   h_amount decimal(6,2),
+   h_data   varchar(24)
+-);
++) with (FILLFACTOR=80);
+ 
+ create table bmsql_new_order (
+   no_w_id  integer   not null,
+   no_d_id  integer   not null,
+   no_o_id  integer   not null
+-);
++) with (FILLFACTOR=80);
+ 
+ create table bmsql_oorder (
+   o_w_id       integer      not null,
+@@ -82,7 +84,7 @@ create table bmsql_oorder (
+   o_ol_cnt     integer,
+   o_all_local  integer,
+   o_entry_d    timestamp
+-);
++) with (FILLFACTOR=80);
+ 
+ create table bmsql_order_line (
+   ol_w_id         integer   not null,
+@@ -95,7 +97,7 @@ create table bmsql_order_line (
+   ol_supply_w_id  integer,
+   ol_quantity     integer,
+   ol_dist_info    char(24)
+-);
++) with (FILLFACTOR=80);
+ 
+ create table bmsql_item (
+   i_id     integer      not null,
+@@ -123,6 +125,5 @@ create table bmsql_stock (
+   s_dist_08    char(24),
+   s_dist_09    char(24),
+   s_dist_10    char(24)
+-);
+-
++) with (FILLFACTOR=80);
+ 
+diff --git a/run/sql.common/tableCreates_par.sql b/run/sql.common/tableCreates_par.sql
+new file mode 100644
+index 0000000..071f882
+--- /dev/null
++++ b/run/sql.common/tableCreates_par.sql
+@@ -0,0 +1,161 @@
++-- Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
++create table bmsql_config (
++  cfg_name    varchar(30) primary key,
++  cfg_value   varchar(50),
++  cfg_id int default 0
++) PCTFREE 50;
++
++create table bmsql_warehouse (
++  w_id        integer   not null,
++  w_ytd       decimal(12,2),
++  w_tax       decimal(4,4),
++  w_name      varchar(10),
++  w_street_1  varchar(20),
++  w_street_2  varchar(20),
++  w_city      varchar(20),
++  w_state     char(2),
++  w_zip       char(9)
++)
++partition by RANGE(w_id) INTERVAL(1)
++(
++    PARTITION w_id_0 VALUES LESS than(0)
++);
++
++create table bmsql_district (
++  d_w_id       integer       not null,
++  d_id         integer       not null,
++  d_ytd        decimal(12,2),
++  d_tax        decimal(4,4),
++  d_next_o_id  integer,
++  d_name       varchar(10),
++  d_street_1   varchar(20),
++  d_street_2   varchar(20),
++  d_city       varchar(20),
++  d_state      char(2),
++  d_zip        char(9)
++)
++partition by RANGE(d_w_id) INTERVAL(1)
++(
++    PARTITION d_w_id_0 VALUES LESS than(0)
++);
++
++create table bmsql_customer (
++  c_w_id         integer        not null,
++  c_d_id         integer        not null,
++  c_id           integer        not null,
++  c_discount     decimal(4,4),
++  c_credit       char(2),
++  c_last         varchar(16),
++  c_first        varchar(16),
++  c_credit_lim   decimal(12,2),
++  c_balance      decimal(12,2),
++  c_ytd_payment  decimal(12,2),
++  c_payment_cnt  integer,
++  c_delivery_cnt integer,
++  c_street_1     varchar(20),
++  c_street_2     varchar(20),
++  c_city         varchar(20),
++  c_state        char(2),
++  c_zip          char(9),
++  c_phone        char(16),
++  c_since        timestamp,
++  c_middle       char(2),
++  c_data         varchar(500)
++)
++partition by RANGE(c_w_id) INTERVAL(1)
++(
++    PARTITION c_w_id_0 VALUES LESS than(0)
++);
++
++create sequence bmsql_hist_id_seq;
++
++create table bmsql_history (
++  hist_id  integer,
++  h_c_id   integer,
++  h_c_d_id integer,
++  h_c_w_id integer,
++  h_d_id   integer,
++  h_w_id   integer,
++  h_date   timestamp,
++  h_amount decimal(6,2),
++  h_data   varchar(24)
++)
++partition by RANGE(h_w_id) INTERVAL(1)
++(
++    PARTITION h_w_id_0 VALUES LESS than(0)
++);
++
++create table bmsql_new_order (
++  no_w_id  integer   not null,
++  no_d_id  integer   not null,
++  no_o_id  integer   not null
++)
++partition by RANGE(no_w_id) INTERVAL(1)
++(
++    PARTITION no_w_id_0 VALUES LESS than(0)
++);
++
++create table bmsql_oorder (
++  o_w_id       integer      not null,
++  o_d_id       integer      not null,
++  o_id         integer      not null,
++  o_c_id       integer,
++  o_carrier_id integer,
++  o_ol_cnt     integer,
++  o_all_local  integer,
++  o_entry_d    timestamp
++)
++partition by RANGE(o_w_id) INTERVAL(1)
++(
++    PARTITION o_w_id_0 VALUES LESS than(0)
++);
++
++create table bmsql_order_line (
++  ol_w_id         integer   not null,
++  ol_d_id         integer   not null,
++  ol_o_id         integer   not null,
++  ol_number       integer   not null,
++  ol_i_id         integer   not null,
++  ol_delivery_d   timestamp,
++  ol_amount       decimal(6,2),
++  ol_supply_w_id  integer,
++  ol_quantity     integer,
++  ol_dist_info    char(24)
++)
++partition by RANGE(ol_w_id) INTERVAL(1)
++(
++    PARTITION ol_w_id_0 VALUES LESS than(0)
++);
++
++create table bmsql_item (
++  i_id     integer      not null,
++  i_name   varchar(24),
++  i_price  decimal(5,2),
++  i_data   varchar(50),
++  i_im_id  integer
++)
++partition by hash(i_id) partitions 2000;
++
++create table bmsql_stock (
++  s_w_id       integer       not null,
++  s_i_id       integer       not null,
++  s_quantity   integer,
++  s_ytd        integer,
++  s_order_cnt  integer,
++  s_remote_cnt integer,
++  s_data       varchar(50),
++  s_dist_01    char(24),
++  s_dist_02    char(24),
++  s_dist_03    char(24),
++  s_dist_04    char(24),
++  s_dist_05    char(24),
++  s_dist_06    char(24),
++  s_dist_07    char(24),
++  s_dist_08    char(24),
++  s_dist_09    char(24),
++  s_dist_10    char(24)
++)
++partition by RANGE(s_w_id) INTERVAL(1)
++(
++    PARTITION s_w_id_0 VALUES LESS than(0)
++);
+diff --git a/run/sql.postgres/buildFinish.sql b/run/sql.postgres/buildFinish.sql
+index e89fa4c..bd38300 100644
+--- a/run/sql.postgres/buildFinish.sql
++++ b/run/sql.postgres/buildFinish.sql
+@@ -1,7 +1,15 @@
++-- Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+ -- ----
+ -- Extra commands to run after the tables are created, loaded,
+ -- indexes built and extra's created.
+ -- PostgreSQL version.
+ -- ----
+-
+-vacuum analyze;
++analyze table bmsql_warehouse compute statistics;
++analyze table bmsql_district compute statistics;
++analyze table bmsql_customer compute statistics;
++analyze table bmsql_oorder compute statistics;
++analyze table bmsql_new_order compute statistics;
++analyze table bmsql_order_line compute statistics;
++analyze table bmsql_stock compute statistics;
++analyze table bmsql_item compute statistics;
++analyze table bmsql_history compute statistics;
+diff --git a/src/LoadData/LoadDataWorker.java b/src/LoadData/LoadDataWorker.java
+index 5e90e01..fa71984 100644
+--- a/src/LoadData/LoadDataWorker.java
++++ b/src/LoadData/LoadDataWorker.java
+@@ -1,4 +1,5 @@
+ /*
++ * Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+  * LoadDataWorker - Class to load one Warehouse (or in a special case
+  * the ITEM table).
+  *
+@@ -302,14 +303,14 @@ public class LoadDataWorker implements Runnable
+ 	    }
+ 	    else
+ 	    {
+-		iData = rnd.getAString_26_50();
++		iData = rnd.getAString(26, 50);
+ 	    }
+ 
+ 	    if (writeCSV)
+ 	    {
+ 		fmtItem.format("%d,%s,%.2f,%s,%d\n",
+ 			i_id,
+-			rnd.getAString_14_24(),
++			rnd.getAString(14, 24),
+ 			((double)rnd.nextLong(100, 10000)) / 100.0,
+ 			iData,
+ 			rnd.nextInt(1, 10000));
+@@ -319,7 +320,7 @@ public class LoadDataWorker implements Runnable
+ 	    {
+ 		stmtItem.setInt(1, i_id);
+ 		stmtItem.setInt(2, rnd.nextInt(1, 10000));
+-		stmtItem.setString(3, rnd.getAString_14_24());
++		stmtItem.setString(3, rnd.getAString(14, 24));
+ 		stmtItem.setDouble(4, ((double)rnd.nextLong(100, 10000)) / 100.0);
+ 		stmtItem.setString(5, iData);
+ 
+@@ -360,10 +361,10 @@ public class LoadDataWorker implements Runnable
+ 		w_id,
+ 		300000.0,
+ 		((double)rnd.nextLong(0, 2000)) / 10000.0,
+-		rnd.getAString_6_10(),
+-		rnd.getAString_10_20(),
+-		rnd.getAString_10_20(),
+-		rnd.getAString_10_20(),
++		rnd.getAString(6, 10),
++		rnd.getAString(10, 20),
++		rnd.getAString(10, 20),
++		rnd.getAString(10, 20),
+ 		rnd.getState(),
+ 		rnd.getNString(4, 4) + "11111");
+ 
+@@ -372,10 +373,10 @@ public class LoadDataWorker implements Runnable
+ 	else
+ 	{
+ 	    stmtWarehouse.setInt(1, w_id);
+-	    stmtWarehouse.setString(2, rnd.getAString_6_10());
+-	    stmtWarehouse.setString(3, rnd.getAString_10_20());
+-	    stmtWarehouse.setString(4, rnd.getAString_10_20());
+-	    stmtWarehouse.setString(5, rnd.getAString_10_20());
++	    stmtWarehouse.setString(2, rnd.getAString(6, 10));
++	    stmtWarehouse.setString(3, rnd.getAString(10, 20));
++	    stmtWarehouse.setString(4, rnd.getAString(10, 20));
++	    stmtWarehouse.setString(5, rnd.getAString(10, 20));
+ 	    stmtWarehouse.setString(6, rnd.getState());
+ 	    stmtWarehouse.setString(7, rnd.getNString(4, 4) + "11111");
+ 	    stmtWarehouse.setDouble(8, ((double)rnd.nextLong(0, 2000)) / 10000.0);
+@@ -416,7 +417,7 @@ public class LoadDataWorker implements Runnable
+ 	    }
+ 	    else
+ 	    {
+-		sData = rnd.getAString_26_50();
++		sData = rnd.getAString(26, 50);
+ 	    }
+ 
+ 	    if (writeCSV)
+@@ -430,32 +431,32 @@ public class LoadDataWorker implements Runnable
+ 				0,
+ 				0,
+ 				sData,
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24(),
+-				rnd.getAString_24());
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24),
++				rnd.getAString(24, 24));
+ 	    }
+ 	    else
+ 	    {
+ 		stmtStock.setInt(1, s_i_id);
+ 		stmtStock.setInt(2, w_id);
+ 		stmtStock.setInt(3, rnd.nextInt(10, 100));
+-		stmtStock.setString(4, rnd.getAString_24());
+-		stmtStock.setString(5, rnd.getAString_24());
+-		stmtStock.setString(6, rnd.getAString_24());
+-		stmtStock.setString(7, rnd.getAString_24());
+-		stmtStock.setString(8, rnd.getAString_24());
+-		stmtStock.setString(9, rnd.getAString_24());
+-		stmtStock.setString(10, rnd.getAString_24());
+-		stmtStock.setString(11, rnd.getAString_24());
+-		stmtStock.setString(12, rnd.getAString_24());
+-		stmtStock.setString(13, rnd.getAString_24());
++		stmtStock.setString(4, rnd.getAString(24, 24));
++		stmtStock.setString(5, rnd.getAString(24, 24));
++		stmtStock.setString(6, rnd.getAString(24, 24));
++		stmtStock.setString(7, rnd.getAString(24, 24));
++		stmtStock.setString(8, rnd.getAString(24, 24));
++		stmtStock.setString(9, rnd.getAString(24, 24));
++		stmtStock.setString(10, rnd.getAString(24, 24));
++		stmtStock.setString(11, rnd.getAString(24, 24));
++		stmtStock.setString(12, rnd.getAString(24, 24));
++		stmtStock.setString(13, rnd.getAString(24, 24));
+ 		stmtStock.setInt(14, 0);
+ 		stmtStock.setInt(15, 0);
+ 		stmtStock.setInt(16, 0);
+@@ -488,10 +489,10 @@ public class LoadDataWorker implements Runnable
+ 			30000.0,
+ 			((double)rnd.nextLong(0, 2000)) / 10000.0,
+ 			3001,
+-			rnd.getAString_6_10(),
+-			rnd.getAString_10_20(),
+-			rnd.getAString_10_20(),
+-			rnd.getAString_10_20(),
++			rnd.getAString(6, 10),
++			rnd.getAString(10, 20),
++			rnd.getAString(10, 20),
++			rnd.getAString(10, 20),
+ 			rnd.getState(),
+ 			rnd.getNString(4, 4) + "11111");
+ 
+@@ -501,10 +502,10 @@ public class LoadDataWorker implements Runnable
+ 	    {
+ 		stmtDistrict.setInt(1, d_id);
+ 		stmtDistrict.setInt(2, w_id);
+-		stmtDistrict.setString(3, rnd.getAString_6_10());
+-		stmtDistrict.setString(4, rnd.getAString_10_20());
+-		stmtDistrict.setString(5, rnd.getAString_10_20());
+-		stmtDistrict.setString(6, rnd.getAString_10_20());
++		stmtDistrict.setString(3, rnd.getAString(6, 10));
++		stmtDistrict.setString(4, rnd.getAString(10, 20));
++		stmtDistrict.setString(5, rnd.getAString(10, 20));
++		stmtDistrict.setString(6, rnd.getAString(10, 20));
+ 		stmtDistrict.setString(7, rnd.getState());
+ 		stmtDistrict.setString(8, rnd.getNString(4, 4) + "11111");
+ 		stmtDistrict.setDouble(9, ((double)rnd.nextLong(0, 2000)) / 10000.0);
+@@ -530,36 +531,36 @@ public class LoadDataWorker implements Runnable
+ 			((double)rnd.nextLong(0, 5000)) / 10000.0,
+ 			(rnd.nextInt(1, 100) <= 90) ? "GC" : "BC",
+ 			(c_id <= 1000) ? rnd.getCLast(c_id - 1) : rnd.getCLast(),
+-			rnd.getAString_8_16(),
++			rnd.getAString(8, 16),
+ 			50000.00,
+ 			-10.00,
+ 			10.00,
+ 			1,
+ 			0,
+-			rnd.getAString_10_20(),
+-			rnd.getAString_10_20(),
+-			rnd.getAString_10_20(),
++			rnd.getAString(10, 20),
++			rnd.getAString(10, 20),
++			rnd.getAString(10, 20),
+ 			rnd.getState(),
+ 			rnd.getNString(4, 4) + "11111",
+ 			rnd.getNString(16, 16),
+ 			new java.sql.Timestamp(System.currentTimeMillis()).toString(),
+ 			"OE",
+-			rnd.getAString_300_500());
++			rnd.getAString(300, 500));
+ 		}
+ 		else
+ 		{
+ 		    stmtCustomer.setInt(1, c_id);
+ 		    stmtCustomer.setInt(2, d_id);
+ 		    stmtCustomer.setInt(3, w_id);
+-		    stmtCustomer.setString(4, rnd.getAString_8_16());
++		    stmtCustomer.setString(4, rnd.getAString(8, 16));
+ 		    stmtCustomer.setString(5, "OE");
+ 		    if (c_id <= 1000)
+ 			stmtCustomer.setString(6, rnd.getCLast(c_id - 1));
+ 		    else
+ 			stmtCustomer.setString(6, rnd.getCLast());
+-		    stmtCustomer.setString(7, rnd.getAString_10_20());
+-		    stmtCustomer.setString(8, rnd.getAString_10_20());
+-		    stmtCustomer.setString(9, rnd.getAString_10_20());
++		    stmtCustomer.setString(7, rnd.getAString(10, 20));
++		    stmtCustomer.setString(8, rnd.getAString(10, 20));
++		    stmtCustomer.setString(9, rnd.getAString(10, 20));
+ 		    stmtCustomer.setString(10, rnd.getState());
+ 		    stmtCustomer.setString(11, rnd.getNString(4, 4) + "11111");
+ 		    stmtCustomer.setString(12, rnd.getNString(16, 16));
+@@ -574,7 +575,7 @@ public class LoadDataWorker implements Runnable
+ 		    stmtCustomer.setDouble(18, 10.00);
+ 		    stmtCustomer.setInt(19, 1);
+ 		    stmtCustomer.setInt(20, 1);
+-		    stmtCustomer.setString(21, rnd.getAString_300_500());
++		    stmtCustomer.setString(21, rnd.getAString(300, 500));
+ 
+ 		    stmtCustomer.addBatch();
+ 		}
+@@ -593,7 +594,7 @@ public class LoadDataWorker implements Runnable
+ 			w_id,
+ 			new java.sql.Timestamp(System.currentTimeMillis()).toString(),
+ 			10.00,
+-			rnd.getAString_12_24());
++			rnd.getAString(12, 24));
+ 		}
+ 		else
+ 		{
+@@ -605,7 +606,7 @@ public class LoadDataWorker implements Runnable
+ 		    stmtHistory.setInt(6, w_id);
+ 		    stmtHistory.setTimestamp(7, new java.sql.Timestamp(System.currentTimeMillis()));
+ 		    stmtHistory.setDouble(8, 10.00);
+-		    stmtHistory.setString(9, rnd.getAString_12_24());
++		    stmtHistory.setString(9, rnd.getAString(12, 24));
+ 
+ 		    stmtHistory.addBatch();
+ 		}
+@@ -694,7 +695,7 @@ public class LoadDataWorker implements Runnable
+ 			    (o_id < 2101) ? 0.00 : ((double)rnd.nextLong(1, 999999)) / 100.0,
+ 			    w_id,
+ 			    5,
+-			    rnd.getAString_24());
++			    rnd.getAString(24, 24));
+ 		    }
+ 		    else
+ 		    {
+@@ -713,7 +714,7 @@ public class LoadDataWorker implements Runnable
+ 			    stmtOrderLine.setDouble(9, 0.00);
+ 			else
+ 			    stmtOrderLine.setDouble(9, ((double)rnd.nextLong(1, 999999)) / 100.0);
+-			stmtOrderLine.setString(10, rnd.getAString_24());
++			stmtOrderLine.setString(10, rnd.getAString(24, 24));
+ 
+ 			stmtOrderLine.addBatch();
+ 		    }
+diff --git a/src/client/jTPCC.java b/src/client/jTPCC.java
+index ae9ef75..b50718a 100644
+--- a/src/client/jTPCC.java
++++ b/src/client/jTPCC.java
+@@ -1,4 +1,5 @@
+ /*
++ * Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+  * jTPCC - Open Source Java implementation of a TPC-C like benchmark
+  *
+  * Copyright (C) 2003, Raul Barbosa
+@@ -60,15 +61,6 @@ public class jTPCC implements jTPCCConfig
+ 	return(prop);
+     }
+ 
+-    private String getProp (Properties p, String pName, String defVal)
+-    {
+-	String prop =  p.getProperty(pName);
+-	if (prop == null)
+-	    prop = defVal;
+-	log.info("Term-00, " + pName + "=" + prop);
+-	return(prop);
+-    }
+-
+     public jTPCC()
+     {
+ 
+@@ -94,7 +86,11 @@ public class jTPCC implements jTPCCConfig
+ 	String  iConn               = getProp(ini,"conn");
+ 	String  iUser               = getProp(ini,"user");
+ 	String  iPassword           = ini.getProperty("password");
++        String  iNodeId             = ini.getProperty("nodeId", "0");
++        String  iNodeCnt            = ini.getProperty("nodeCnt", "1");
+ 
++	log.info("Term-00, nodeId=" + iNodeId);
++	log.info("Term-00, nodeCnt=" + iNodeCnt);
+ 	log.info("Term-00, ");
+ 	String  iWarehouses         = getProp(ini,"warehouses");
+ 	String  iTerminals          = getProp(ini,"terminals");
+@@ -111,12 +107,11 @@ public class jTPCC implements jTPCCConfig
+ 	String  limPerMin           = getProp(ini,"limitTxnsPerMin");
+ 	String  iTermWhseFixed          = getProp(ini,"terminalWarehouseFixed");
+ 	log.info("Term-00, ");
+-
+-	String  iNewOrderWeight     = getProp(ini,"newOrderWeight", "43.47826");
+-	String  iPaymentWeight      = getProp(ini,"paymentWeight", "43.47826");
+-	String  iOrderStatusWeight  = getProp(ini,"orderStatusWeight", "4.347827");
+-	String  iDeliveryWeight     = getProp(ini,"deliveryWeight", "4.347826");
+-	String  iStockLevelWeight   = getProp(ini,"stockLevelWeight", "4.347827");
++	String  iNewOrderWeight     = getProp(ini,"newOrderWeight");
++	String  iPaymentWeight      = getProp(ini,"paymentWeight");
++	String  iOrderStatusWeight  = getProp(ini,"orderStatusWeight");
++	String  iDeliveryWeight     = getProp(ini,"deliveryWeight");
++	String  iStockLevelWeight   = getProp(ini,"stockLevelWeight");
+ 
+ 	log.info("Term-00, ");
+ 	String  resultDirectory     = getProp(ini, "resultDirectory");
+@@ -279,11 +274,7 @@ public class jTPCC implements jTPCCConfig
+ 		int transactionsPerTerminal = -1;
+ 		int numWarehouses = -1;
+ 		int loadWarehouses = -1;
+-		double newOrderWeightValue = 43.47826;
+-		double paymentWeightValue = 43.47826;
+-		double orderStatusWeightValue = 4.347827;
+-		double deliveryWeightValue = 4.347826;
+-		double stockLevelWeightValue = 4.347827;
++		int newOrderWeightValue = -1, paymentWeightValue = -1, orderStatusWeightValue = -1, deliveryWeightValue = -1, stockLevelWeightValue = -1;
+ 		long executionTimeMillis = -1;
+ 		boolean terminalWarehouseFixed = true;
+ 		long CLoad;
+@@ -366,6 +357,22 @@ public class jTPCC implements jTPCCConfig
+ 		    errorMessage("Invalid number of warehouses!");
+ 		    throw new Exception();
+ 		}
++
++		int nodeCnt = Integer.parseInt(iNodeCnt);
++		int nodeId = Integer.parseInt(iNodeId);
++		if (nodeCnt <= 0 || nodeId < 0 || nodeId >= nodeCnt)
++		{
++		    errorMessage("Invalid nodeId/nodeCnt configuration!");
++		    throw new Exception();
++		}
++		if (numWarehouses % nodeCnt != 0)
++		{
++		    errorMessage("warehouses must be divisible by nodeCnt!");
++		    throw new Exception();
++		}
++		int warehousesPerNode = numWarehouses / nodeCnt;
++		int warehouseOffset = warehousesPerNode * nodeId;
++
+ 		if(numWarehouses > loadWarehouses)
+ 		{
+ 		    errorMessage("numWarehouses cannot be greater " +
+@@ -376,7 +383,7 @@ public class jTPCC implements jTPCCConfig
+ 		try
+ 		{
+ 		    numTerminals = Integer.parseInt(iTerminals);
+-		    if(numTerminals <= 0 || numTerminals > 10*numWarehouses)
++		    if(numTerminals <= 0 || numTerminals > 10*warehousesPerNode)
+ 			throw new NumberFormatException();
+ 		}
+ 		catch(NumberFormatException e1)
+@@ -420,11 +427,11 @@ public class jTPCC implements jTPCCConfig
+ 
+ 		try
+ 		{
+-		    newOrderWeightValue = Double.parseDouble(iNewOrderWeight);
+-		    paymentWeightValue = Double.parseDouble(iPaymentWeight);
+-		    orderStatusWeightValue = Double.parseDouble(iOrderStatusWeight);
+-		    deliveryWeightValue = Double.parseDouble(iDeliveryWeight);
+-		    stockLevelWeightValue = Double.parseDouble(iStockLevelWeight);
++		    newOrderWeightValue = Integer.parseInt(iNewOrderWeight);
++		    paymentWeightValue = Integer.parseInt(iPaymentWeight);
++		    orderStatusWeightValue = Integer.parseInt(iOrderStatusWeight);
++		    deliveryWeightValue = Integer.parseInt(iDeliveryWeight);
++		    stockLevelWeightValue = Integer.parseInt(iStockLevelWeight);
+ 
+ 		    if(newOrderWeightValue < 0 ||paymentWeightValue < 0 || orderStatusWeightValue < 0 || deliveryWeightValue < 0 || stockLevelWeightValue < 0)
+ 			throw new NumberFormatException();
+@@ -437,11 +444,9 @@ public class jTPCC implements jTPCCConfig
+ 		    throw new Exception();
+ 		}
+ 
+-		double sumWeight = newOrderWeightValue + paymentWeightValue + orderStatusWeightValue + deliveryWeightValue + stockLevelWeightValue;
+-		sumWeight = Math.round(sumWeight * 100.0) / 100.0;
+-		if(sumWeight != 100.0)
++		if(newOrderWeightValue + paymentWeightValue + orderStatusWeightValue + deliveryWeightValue + stockLevelWeightValue > 100)
+ 		{
+-		    errorMessage("Sum of mix percentage parameters must equal 100%! Have %f" + sumWeight);
++		    errorMessage("Sum of mix percentage parameters exceeds 100%!");
+ 		    throw new Exception();
+ 		}
+ 
+@@ -477,11 +482,12 @@ public class jTPCC implements jTPCCConfig
+ 		    {
+ 			int terminalWarehouseID;
+ 			int terminalDistrictID;
+-			do
+-			{
+-			    terminalWarehouseID = rnd.nextInt(1, numWarehouses);
+-			    terminalDistrictID = rnd.nextInt(1, 10);
+-			}
++
++                        do
++                        {
++                            terminalWarehouseID =  i % warehousesPerNode + warehouseOffset + 1;
++                            terminalDistrictID = rnd.nextInt(1, 10);
++                        }
+ 			while(usedTerminals[terminalWarehouseID-1][terminalDistrictID-1] == 1);
+ 			usedTerminals[terminalWarehouseID-1][terminalDistrictID-1] = 1;
+ 
+@@ -496,7 +502,7 @@ public class jTPCC implements jTPCCConfig
+ 			 conn, dbType,
+ 			 transactionsPerTerminal, terminalWarehouseFixed,
+ 			 paymentWeightValue, orderStatusWeightValue,
+-			 deliveryWeightValue, stockLevelWeightValue, numWarehouses, limPerMin_Terminal, this);
++			 deliveryWeightValue, stockLevelWeightValue, numWarehouses, warehousesPerNode, warehouseOffset, limPerMin_Terminal, this);
+ 
+ 			terminals[i] = terminal;
+ 			terminalNames[i] = terminalName;
+@@ -758,7 +764,7 @@ public class jTPCC implements jTPCCConfig
+ 	    fmt.format("    Memory Usage: %dMB / %dMB          ", (totalMem - freeMem), totalMem);
+ 
+ 	    System.out.print(informativeText);
+-	    for (int count = 0; count < informativeText.length(); count++)
++	    for (int count = 0; count < 1+informativeText.length(); count++)
+ 		System.out.print("\b");
+ 	}
+     }
+diff --git a/src/client/jTPCCConfig.java b/src/client/jTPCCConfig.java
+index 06b5437..5537f3b 100644
+--- a/src/client/jTPCCConfig.java
++++ b/src/client/jTPCCConfig.java
+@@ -1,4 +1,5 @@
+ /*
++ * Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+  * jTPCCConfig - Basic configuration parameters for jTPCC
+  *
+  * Copyright (C) 2003, Raul Barbosa
+@@ -11,7 +12,7 @@ import java.text.*;
+ 
+ public interface jTPCCConfig
+ {
+-    public final static String JTPCCVERSION = "5.1devel";
++    public final static String JTPCCVERSION = "5.0";
+ 
+     public final static int     DB_UNKNOWN = 0,
+ 				DB_FIREBIRD = 1,
+diff --git a/src/client/jTPCCRandom.java b/src/client/jTPCCRandom.java
+index bf0be16..5560245 100644
+--- a/src/client/jTPCCRandom.java
++++ b/src/client/jTPCCRandom.java
+@@ -1,4 +1,5 @@
+ /*
++ * Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+  * jTPCCUtil - utility functions for the Open Source Java implementation of
+  *    the TPC-C benchmark
+  *
+@@ -33,22 +34,6 @@ public class jTPCCRandom
+ 
+     private     Random  random;
+ 
+-    private	String	string_A_6[];
+-    private	String	string_A_8[];
+-    private	String	string_A_10[];
+-    private	String	string_A_12[];
+-    private	String	string_A_14[];
+-    private	String	string_A_24[];
+-    private	String	string_A_26[];
+-    private	String	string_A_300[];
+-
+-    private	String	string_B_4[];
+-    private	String	string_B_8[];
+-    private	String	string_B_10[];
+-    private	String	string_B_12[];
+-    private	String	string_B_24[];
+-    private	String	string_B_200[];
+-
+     /*
+      * jTPCCRandom()
+      *
+@@ -66,7 +51,6 @@ public class jTPCCRandom
+ 	jTPCCRandom.nURandCI_ID = nextLong(0, 8191);
+ 
+ 	initialized = true;
+-	System.out.println("random initialized");
+     }
+ 
+     /*
+@@ -110,7 +94,6 @@ public class jTPCCRandom
+     private jTPCCRandom(jTPCCRandom parent)
+     {
+ 	this.random = new Random(System.nanoTime());
+-	this.generateStrings();
+     }
+ 
+     /*
+@@ -128,62 +111,6 @@ public class jTPCCRandom
+ 	return new jTPCCRandom(this);
+     }
+ 
+-    private void generateStrings()
+-    {
+-	string_A_6 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_6[i] = getAString(6, 6);
+-	string_A_8 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_8[i] = getAString(8, 8);
+-	string_A_10 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_10[i] = getAString(10, 10);
+-	string_A_12 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_12[i] = getAString(12, 12);
+-	string_A_14 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_14[i] = getAString(14, 14);
+-	string_A_24 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_24[i] = getAString(24, 24);
+-	string_A_26 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_26[i] = getAString(26, 26);
+-	string_A_300 = new String[100];
+-	for (int i = 0; i < 100; i++)
+-	    string_A_300[i] = getAString(300, 300);
+-
+-	string_B_4 = new String[50];
+-	for (int i = 0; i < 50; i++)
+-	    string_B_4[i] = getAString(i / 10, i / 10);
+-	string_B_8 = new String[90];
+-	for (int i = 0; i < 90; i++)
+-	    string_B_8[i] = getAString(i / 10, i / 10);
+-	string_B_10 = new String[110];
+-	for (int i = 0; i < 110; i++)
+-	    string_B_10[i] = getAString(i / 10, i / 10);
+-	string_B_12 = new String[130];
+-	for (int i = 0; i < 130; i++)
+-	    string_B_12[i] = getAString(i / 10, i / 10);
+-	string_B_24 = new String[250];
+-	for (int i = 0; i < 250; i++)
+-	    string_B_24[i] = getAString(i / 10, i / 10);
+-	string_B_200 = new String[2010];
+-	for (int i = 0; i < 2010; i++)
+-	    string_B_200[i] = getAString(i / 10, i / 10);
+-    }
+-
+-    /*
+-     * nextDouble(x, y)
+-     *
+-     *     Produce double random number uniformly distributed in [x .. y]
+-     */
+-    public double nextDouble(double x, double y)
+-    {
+-        return random.nextDouble() * (y - x) + x;
+-    }
+ 
+     /*
+      * nextLong(x, y)
+@@ -238,85 +165,6 @@ public class jTPCCRandom
+ 	return result;
+     }
+ 
+-    public String getAString_6_10()
+-    {
+-        String result = new String();
+-
+-	result += string_A_6[nextInt(0, 99)];
+-	result += string_B_4[nextInt(0, 49)];
+-
+-	return result;
+-    }
+-
+-    public String getAString_8_16()
+-    {
+-        String result = new String();
+-
+-	result += string_A_8[nextInt(0, 99)];
+-	result += string_B_8[nextInt(0, 89)];
+-
+-	return result;
+-    }
+-
+-    public String getAString_10_20()
+-    {
+-        String result = new String();
+-
+-	result += string_A_10[nextInt(0, 99)];
+-	result += string_B_10[nextInt(0, 109)];
+-
+-	return result;
+-    }
+-
+-    public String getAString_12_24()
+-    {
+-        String result = new String();
+-
+-	result += string_A_12[nextInt(0, 99)];
+-	result += string_B_12[nextInt(0, 129)];
+-
+-	return result;
+-    }
+-
+-    public String getAString_14_24()
+-    {
+-        String result = new String();
+-
+-	result += string_A_14[nextInt(0, 99)];
+-	result += string_B_10[nextInt(0, 109)];
+-
+-	return result;
+-    }
+-
+-    public String getAString_24()
+-    {
+-        String result = new String();
+-
+-	result += string_A_24[nextInt(0, 99)];
+-
+-	return result;
+-    }
+-
+-    public String getAString_26_50()
+-    {
+-        String result = new String();
+-
+-	result += string_A_26[nextInt(0, 99)];
+-	result += string_B_24[nextInt(0, 249)];
+-
+-	return result;
+-    }
+-
+-    public String getAString_300_500()
+-    {
+-        String result = new String();
+-
+-	result += string_A_300[nextInt(0, 99)];
+-	result += string_B_200[nextInt(0, 2009)];
+-
+-	return result;
+-    }
+-
+     /*
+      * getNString(x, y)
+      *
+diff --git a/src/client/jTPCCTData.java b/src/client/jTPCCTData.java
+index 890d9fb..0764f81 100644
+--- a/src/client/jTPCCTData.java
++++ b/src/client/jTPCCTData.java
+@@ -1,4 +1,5 @@
+ /*
++ * Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+  * jTPCCTData - The simulated terminal input/output data.
+  *
+  * Copyright (C) 2004-2016, Denis Lussier
+@@ -14,6 +15,8 @@ import java.sql.*;
+ public class jTPCCTData
+ {
+     protected int               numWarehouses = 0;
++    protected int               warehousesPerNode = 0;
++    protected int               warehouseOffset = 0;
+ 
+     public final static int
+ 	TT_NEW_ORDER = 0,
+@@ -67,6 +70,12 @@ public class jTPCCTData
+ 	terminalWarehouse = warehouse;
+     }
+ 
++    public void setWarehouseScope(int perNode, int offset)
++    {
++	warehousesPerNode = perNode;
++	warehouseOffset = offset;
++    }
++
+     public int getWarehouse()
+     {
+ 	return terminalWarehouse;
+@@ -270,7 +279,7 @@ public class jTPCCTData
+ 	    if (rnd.nextInt(1, 100) <= 99)
+ 		newOrder.ol_supply_w_id[i] = terminalWarehouse;
+ 	    else
+-		newOrder.ol_supply_w_id[i] = rnd.nextInt(1, numWarehouses);
++		newOrder.ol_supply_w_id[i] = (warehousesPerNode > 0) ? rnd.nextInt(1, warehousesPerNode) + warehouseOffset : rnd.nextInt(1, numWarehouses);
+ 	    newOrder.ol_quantity[i] = rnd.nextInt(1, 10);
+ 	    i++;
+ 	}
+@@ -729,8 +738,10 @@ public class jTPCCTData
+ 	if (rnd.nextInt(1, 100) > 85)
+ 	{
+ 	    payment.c_d_id = rnd.nextInt(1, 10);
+-	    while (payment.c_w_id == payment.w_id && numWarehouses > 1)
+-		payment.c_w_id = rnd.nextInt(1, numWarehouses);
++	    int remoteRange  = (warehousesPerNode > 0) ? warehousesPerNode : numWarehouses;
++	    int remoteOffset = (warehousesPerNode > 0) ? warehouseOffset : 0;
++	    while (payment.c_w_id == payment.w_id && remoteRange > 1)
++		payment.c_w_id = rnd.nextInt(1, remoteRange) + remoteOffset;
+ 	}
+ 	if (rnd.nextInt(1, 100) <= 60)
+ 	{
+@@ -1553,6 +1564,8 @@ log.trace("w_zip=" + payment.w_zip + " d_zip=" + payment.d_zip);
+ 	numWarehouses           = parent.numWarehouses;
+ 	terminalWarehouse       = parent.terminalWarehouse;
+ 	terminalDistrict        = parent.terminalDistrict;
++	warehousesPerNode        = parent.warehousesPerNode;
++	warehouseOffset          = parent.warehouseOffset;
+ 
+ 	transType       = TT_DELIVERY_BG;
+ 	transDue        = due;
+diff --git a/src/client/jTPCCTerminal.java b/src/client/jTPCCTerminal.java
+index 468e5be..a3dae5e 100644
+--- a/src/client/jTPCCTerminal.java
++++ b/src/client/jTPCCTerminal.java
+@@ -1,4 +1,5 @@
+ /*
++ * Modified for oGRAC; 2026-12-24. See OGRAC-CHANGES.md (GPLv2).
+  * jTPCCTerminal - Terminal emulator code for jTPCC (transactions)
+  *
+  * Copyright (C) 2003, Raul Barbosa
+@@ -26,17 +27,15 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+     private ResultSet rs = null;
+     private int terminalWarehouseID, terminalDistrictID;
+     private boolean terminalWarehouseFixed;
+-    private double paymentWeight;
+-    private double orderStatusWeight;
+-    private double deliveryWeight;
+-    private double stockLevelWeight;
+-    private int limPerMin_Terminal;
++    private int paymentWeight, orderStatusWeight, deliveryWeight, stockLevelWeight, limPerMin_Terminal;
+     private jTPCC parent;
+     private jTPCCRandom rnd;
+ 
+     private int transactionCount = 1;
+     private int numTransactions;
+     private int numWarehouses;
++    private int warehousesPerNode;
++    private int warehouseOffset;
+     private int newOrderCounter;
+     private long totalTnxs = 1;
+     private StringBuffer query = null;
+@@ -53,9 +52,8 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+       (String terminalName, int terminalWarehouseID, int terminalDistrictID,
+        Connection conn, int dbType,
+        int numTransactions, boolean terminalWarehouseFixed,
+-       double paymentWeight, double orderStatusWeight,
+-       double deliveryWeight, double stockLevelWeight,
+-       int numWarehouses, int limPerMin_Terminal, jTPCC parent) throws SQLException
++       int paymentWeight, int orderStatusWeight,
++       int deliveryWeight, int stockLevelWeight, int numWarehouses, int warehousesPerNode, int warehouseOffset, int limPerMin_Terminal, jTPCC parent) throws SQLException
+     {
+ 	this.terminalName = terminalName;
+ 	this.conn = conn;
+@@ -78,6 +76,8 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+ 	this.deliveryWeight = deliveryWeight;
+ 	this.stockLevelWeight = stockLevelWeight;
+ 	this.numWarehouses = numWarehouses;
++	this.warehousesPerNode = warehousesPerNode;
++	this.warehouseOffset = warehouseOffset;
+ 	this.newOrderCounter = 0;
+ 	this.limPerMin_Terminal = limPerMin_Terminal;
+ 
+@@ -132,7 +132,7 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+ 	for(int i = 0; (i < numTransactions || numTransactions == -1) && !stopRunning; i++)
+ 	{
+ 
+-	    double transactionType = rnd.nextDouble(0.0, 100.0);
++	    long transactionType = rnd.nextLong(1, 100);
+ 	    int skippedDeliveries = 0, newOrder = 0;
+ 	    String transactionTypeName;
+ 
+@@ -150,12 +150,13 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+ 	     * access pattern significantly.
+ 	     */
+ 	    if(!terminalWarehouseFixed)
+-		terminalWarehouseID = rnd.nextInt(1, numWarehouses);
++		terminalWarehouseID = rnd.nextInt(1, warehousesPerNode) + warehouseOffset;
+ 
+ 	    if(transactionType <= paymentWeight)
+ 	    {
+ 		jTPCCTData      term = new jTPCCTData();
+ 		term.setNumWarehouses(numWarehouses);
++		term.setWarehouseScope(warehousesPerNode, warehouseOffset);
+ 		term.setWarehouse(terminalWarehouseID);
+ 		term.setDistrict(terminalDistrictID);
+ 		try
+@@ -178,6 +179,7 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+ 	    {
+ 		jTPCCTData      term = new jTPCCTData();
+ 		term.setNumWarehouses(numWarehouses);
++		term.setWarehouseScope(warehousesPerNode, warehouseOffset);
+ 		term.setWarehouse(terminalWarehouseID);
+ 		term.setDistrict(terminalDistrictID);
+ 		try
+@@ -200,6 +202,7 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+ 	    {
+ 		jTPCCTData      term = new jTPCCTData();
+ 		term.setNumWarehouses(numWarehouses);
++		term.setWarehouseScope(warehousesPerNode, warehouseOffset);
+ 		term.setWarehouse(terminalWarehouseID);
+ 		term.setDistrict(terminalDistrictID);
+ 		try
+@@ -222,6 +225,7 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+ 	    {
+ 		jTPCCTData      term = new jTPCCTData();
+ 		term.setNumWarehouses(numWarehouses);
++		term.setWarehouseScope(warehousesPerNode, warehouseOffset);
+ 		term.setWarehouse(terminalWarehouseID);
+ 		term.setDistrict(terminalDistrictID);
+ 		try
+@@ -257,6 +261,7 @@ public class jTPCCTerminal implements jTPCCConfig, Runnable
+ 	    {
+ 		jTPCCTData      term = new jTPCCTData();
+ 		term.setNumWarehouses(numWarehouses);
++		term.setWarehouseScope(warehousesPerNode, warehouseOffset);
+ 		term.setWarehouse(terminalWarehouseID);
+ 		term.setDistrict(terminalDistrictID);
+ 		try
