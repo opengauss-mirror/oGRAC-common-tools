@@ -37,6 +37,7 @@ cp -r skills/ograc-deploy-two-node ~/.codex/skills/
 | [`skills/ograc-build-single-node/`](skills/ograc-build-single-node/SKILL.md) | 单节点源码编译、`og_regress` smoke 验证与失败清理 | zhangbingliang |
 | [`skills/ograc-run-ogbackup/`](skills/ograc-run-ogbackup/SKILL.md) | `ogbackup` 在线备份与离线恢复 | muyulinzhong |
 | [`tools/`](tools/README.md) | 会话外工具（单机 LUN 模拟环境） | zhangzq131 |
+| [`tools/benchmarksql-ograc/`](tools/benchmarksql-ograc/README.md) | BenchmarkSQL 的 oGRAC 适配补丁（GPLv2） | hwworkholic |
 | [`tools/ograc-yat-single/`](tools/ograc-yat-single/README.md) | 单文件单节点 YAT 周测脚本 | Nerifish |
 | [`docs/ub-installation/`](docs/ub-installation/安装UB流程.md) | 整机 OS 安装 + 固件升级手册；固件包已拆出 | huan |
 | [`docs/`](docs/README.md) | 跨工具文档；skill 规范见 [`docs/skill-spec.md`](docs/skill-spec.md) | huan |
